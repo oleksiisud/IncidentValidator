@@ -1,0 +1,129 @@
+{
+  "dispatch": {
+    "center_id": "1234",
+    "incident_number": "1725295157",
+    "incident_code": "STRF1",
+    "disposition": "Structure fire suppressed, 2 occupants rescued from bedroom.",
+    "automatic_alarm": false,
+    "call_arrival": "2025-05-03T18:49:23+00:00",
+    "call_answered": "2025-05-03T18:49:47+00:00",
+    "call_create": "2025-05-03T18:50:02+00:00",
+    "incident_clear": "2025-05-03T19:36:33+00:00",
+    "unit_responses": [
+      {
+        "unit_neris_id": "FD24027077S000U001",
+        "reported_unit_id": "E84",
+        "dispatch": "2025-05-03T18:50:12+00:00",
+        "enroute_to_scene": "2025-05-03T18:51:13+00:00",
+        "on_scene": "2025-05-03T18:53:54+00:00",
+        "unit_clear": "2025-05-03T19:36:33+00:00"
+      },
+      {
+        "unit_neris_id": "FD24027077S000U011",
+        "reported_unit_id": "MED2",
+        "dispatch": "2025-05-03T18:50:12+00:00",
+        "enroute_to_scene": "2025-05-03T18:50:56+00:00",
+        "on_scene": "2025-05-03T18:52:47+00:00",
+        "unit_clear": "2025-05-03T19:36:33+00:00"
+      }
+    ],
+    "location": {
+      "place_type": "RESIDENTIAL",
+      "postal_community": "Columbia",
+      "state": "MD",
+      "postal_code": "21045",
+      "street": "Dobbin",
+      "street_postfix": "LANE",
+      "number": 6200
+    },
+    "comments": [
+      {
+        "comment": "Multiple callers reporting structure fire with people trapped. Dispatch E84, E85, L12, BC1 to scene.",
+        "timestamp": "2025-05-03T18:50:12Z"
+      },
+      {
+        "comment": "Caller states elderly female and baby trapped on second floor.",
+        "timestamp": "2025-05-03T18:50:45Z"
+      }
+    ]
+  },
+  "base": {
+    "people_present": true,
+    "animals_rescued": 2,
+    "impediment_narrative": "Hoarding conditions throughout the structure significantly impeded access to the bedroom. Narrow pathways required crew to navigate carefully. Heavy smoke conditions reduced visibility.",
+    "outcome_narrative": "Crews arrived to find heavy smoke showing from a two-story residential structure. Primary search located and rescued a 70-year-old female and 6-month-old baby from the upstairs bedroom. Both were transported to local hospital for smoke inhalation. Fire was determined to be cooking-related in origin. Three dogs were also rescued from the basement.",
+    "displacement_count": 4,
+    "displacement_causes": [
+      "FIRE",
+      "SMOKE"
+    ],
+    "department_neris_id": "FD24027077",
+    "incident_number": "1725295157",
+    "location": {
+      "place_type": "RESIDENTIAL",
+      "postal_community": "Columbia",
+      "state": "MD",
+      "postal_code": "21045",
+      "street": "Dobbin",
+      "street_postfix": "LANE",
+      "number": 6200
+    }
+  },
+  "incident_types": [
+    {
+      "type": "FIRE||OUTDOOR||BRUSH_FIRE",
+      "primary": true
+    }
+  ],
+  "casualty_rescues": [
+    {
+      "type": "NONFF",
+      "birth_month_year": "05/1995",
+      "gender": "MALE",
+      "casualty": {
+        "injury_or_noninjury": {
+          "type": "INJURED_NONFATAL",
+          "cause": "SMOKE_INHALATION"
+        }
+      },
+      "rescue": {
+        "ffrescue_or_nonffrescue": {
+          "type": "RESCUED_BY_FIREFIGHTER",
+          "removal_or_nonremoval": {
+            "type": "REMOVAL_FROM_STRUCTURE",
+            "room_type": "LIVING_ROOM"
+          }
+        }
+      }
+    }
+  ],
+  "unit_responses": [
+    {
+      "unit_neris_id": "FD24027077S000U001",
+      "reported_unit_id": "E84",
+      "staffing": 4,
+      "response_mode": "EMERGENT"
+    },
+    {
+      "unit_neris_id": "FD24027077S000U011",
+      "reported_unit_id": "MED2",
+      "staffing": 2,
+      "response_mode": "EMERGENT"
+    }
+  ],
+  "fire_detail": {
+    "location_detail": {
+      "type": "STRUCTURE",
+      "arrival_condition": "SMOKE_SHOWING",
+      "damage_type": "MODERATE_DAMAGE",
+      "floor_of_origin": 1,
+      "room_of_origin_type": "KITCHEN",
+      "cause": "COOKING"
+    },
+    "water_supply": "HYDRANT",
+    "suppression_appliances": [
+      "MEDIUM_DIAMETER_FIRE_HOSE"
+    ]
+  }
+}
+

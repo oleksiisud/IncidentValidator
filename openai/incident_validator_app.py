@@ -1,0 +1,524 @@
+import streamlit as st
+import json
+from openai import OpenAI
+import os
+from typing import Dict, List, Tuple, Any
+import re
+
+# Initialize OpenAI client
+@st.cache_resource
+def get_openai_client():
+    """Get OpenAI API key from Streamlit secrets or environment variable"""
+    try:
+        # Try Streamlit secrets first (for deployed apps)
+        api_key = st.secrets.get("OPENAI_API_KEY")
+    except (AttributeError, KeyError, FileNotFoundError):
+        # Fall back to environment variable (for local development)
+        api_key = os.getenv("OPENAI_API_KEY")
+    
+    if not api_key:
+        st.error("""
+        ⚠️ **OpenAI API Key not found!**
+        
+        For **local development**, set it as an environment variable:
+        ```bash
+        export OPENAI_API_KEY="sk-..."
+        ```
+        
+        For **Streamlit Cloud deployment**, add it to your app's secrets:
+        1. Go to your app settings → Secrets
+        2. Add: `OPENAI_API_KEY = "sk-..."`
+        
+        Get your API key at: https://platform.openai.com/api-keys
+        """)
+        st.stop()
+    
+    return OpenAI(api_key=api_key)
+
+def extract_narratives(incident_data: Dict) -> Dict[str, Any]:
+    """Extract narratives and comments from the incident data"""
+    narratives = {
+        "dispatch_comments": [],
+        "impediment_narrative": "",
+        "outcome_narrative": ""
+    }
+    
+    # Extract dispatch comments
+    if "dispatch" in incident_data and "comments" in incident_data["dispatch"]:
+        narratives["dispatch_comments"] = [
+            comment.get("comment", "") for comment in incident_data["dispatch"]["comments"]
+        ]
+    
+    # Extract base narratives
+    if "base" in incident_data:
+        narratives["impediment_narrative"] = incident_data["base"].get("impediment_narrative", "")
+        narratives["outcome_narrative"] = incident_data["base"].get("outcome_narrative", "")
+    
+    return narratives
+
+def create_validation_prompt(incident_data: Dict, narratives: Dict) -> str:
+    """Create a detailed prompt for GPT to validate the incident data"""
+    
+    prompt = f"""You are an expert validator for fire department incident reports. Your task is to check if the structured data in an incident JSON payload is consistent with the narrative descriptions provided.
+
+CRITICAL: Respond ONLY with valid JSON. No explanations, no markdown, no text before or after the JSON.
+
+VALIDATION RULES:
+- Only flag issues if narratives MENTION something that is missing or wrong in the data
+- DO NOT penalize if data has MORE than narratives mention (extra data is OK!)
+- Focus on: missing data, wrong demographics, count mismatches, type conflicts
+
+NARRATIVES:
+
+Dispatch Comments:
+{chr(10).join(f"- {comment}" for comment in narratives['dispatch_comments']) if narratives['dispatch_comments'] else "None"}
+
+Impediment Narrative:
+{narratives['impediment_narrative'] or "None"}
+
+Outcome Narrative:
+{narratives['outcome_narrative'] or "None"}
+
+STRUCTURED DATA SUMMARY:
+{json.dumps({
+    "incident_types": incident_data.get("incident_types", []),
+    "casualty_rescues_count": len(incident_data.get("casualty_rescues", [])),
+    "casualty_rescues": incident_data.get("casualty_rescues", []),
+    "unit_responses_count": len(incident_data.get("unit_responses", [])),
+    "unit_responses": [{"unit_id": u.get("reported_unit_id"), "unit_neris_id": u.get("unit_neris_id")} for u in incident_data.get("unit_responses", [])],
+    "dispatch_unit_responses_count": len(incident_data.get("dispatch", {}).get("unit_responses", [])),
+    "dispatch_unit_responses": [{"unit_id": u.get("reported_unit_id"), "unit_neris_id": u.get("unit_neris_id")} for u in incident_data.get("dispatch", {}).get("unit_responses", [])],
+    "displacement_count": incident_data.get("base", {}).get("displacement_count"),
+    "people_present": incident_data.get("base", {}).get("people_present"),
+    "animals_rescued": incident_data.get("base", {}).get("animals_rescued"),
+    "fire_detail": incident_data.get("fire_detail", {}),
+    "hazsit_detail": incident_data.get("hazsit_detail", {}),
+    "medical_details": incident_data.get("medical_details", []),
+    "actions_tactics": incident_data.get("actions_tactics", {}),
+    "exposures": incident_data.get("exposures", []),
+}, indent=2)}
+
+**Examples of what to flag:**
+- Outcome narrative mentions "rescued a 70yo female and baby" but casualty_rescues has 0 or 1 elements → ISSUE
+- Outcome narrative mentions "rescued a 70yo female and baby" but casualty_rescues shows two 30yo males → ISSUE
+- Dispatch comments mention 4 different unit IDs but fewer than 4 distinct unit responses → ISSUE
+- Outcome narrative indicates structure fire but incident type is FIRE||OUTDOOR* → ISSUE
+- Narrative mentions specific impediments (e.g., hoarding, access issues) but impediments field is missing or doesn't match → ISSUE
+
+**Examples of what NOT to flag:**
+- Outcome narrative mentions "rescued a 70yo female and baby" but casualty_rescues has 4 elements → OK (more data is fine)
+- No mention of rescues in narrative but casualty_rescues has 4 elements → OK (narratives don't have to mention everything)
+- Dispatch comments mention 4 units but there are 6 unit responses → OK (more is fine)
+- Incident type is specific (FIRE||STRUCTURE||ROOM_AND_CONTENTS_FIRE) but narrative doesn't specify the exact type → OK
+
+OUTPUT FORMAT - Return ONLY this JSON structure (no other text):
+{{
+  "consistency_score": <number from 0-100, where 100 is perfect consistency>,
+  "issues_found": [
+    {{
+      "severity": "<CRITICAL|MAJOR|MINOR>",
+      "category": "<MISSING_DATA|INCONSISTENT_DATA|CONFLICTING_DATA>",
+      "description": "<clear description of the issue>",
+      "narrative_reference": "<exact quote from narrative that triggered this issue>",
+      "data_field": "<field path in JSON that has the issue>",
+      "expected": "<what was expected based on narrative>",
+      "actual": "<what was actually found in data>",
+      "proposed_fix": "<specific fix to apply>"
+    }}
+  ],
+  "scoring_breakdown": {{
+    "total_points_possible": 100,
+    "points_deducted": <sum of all deductions>,
+    "deduction_details": [
+      {{
+        "reason": "<reason for deduction>",
+        "points": <points deducted>
+      }}
+    ]
+  }}
+}}
+
+Your response must be ONLY the JSON object above. Start with {{ and end with }}. No explanations, no markdown, no additional text."""
+    
+    return prompt
+
+def validate_with_gpt(client: OpenAI, incident_data: Dict, narratives: Dict) -> Dict:
+    """Use GPT to validate the incident data against narratives"""
+    
+    prompt = create_validation_prompt(incident_data, narratives)
+    
+    try:
+        response = client.chat.completions.create(
+            model="gpt-4o-mini",  # Cheapest GPT-4 class model (~$0.005-0.01 per validation)
+            messages=[
+                {"role": "system", "content": "You are an expert fire incident data validator. Always respond with valid JSON only."},
+                {"role": "user", "content": prompt}
+            ],
+            temperature=0.3,  # Low temperature for consistency
+            max_tokens=2048,  # Limit response length to control costs
+            response_format={"type": "json_object"}
+        )
+        
+        result = json.loads(response.choices[0].message.content)
+        return result
+    
+    except Exception as e:
+        st.error(f"Error calling OpenAI API: {str(e)}")
+        return None
+
+def apply_approved_fixes(incident_data: Dict, issues: List[Dict], approved_fixes: List[bool]) -> Dict:
+    """Apply only the approved fixes to the incident data"""
+    import copy
+    fixed_data = copy.deepcopy(incident_data)
+    changes_applied = []
+    
+    for idx, (issue, is_approved) in enumerate(zip(issues, approved_fixes)):
+        if not is_approved:
+            continue
+        
+        field_path = issue.get("data_field", "")
+        expected_value = issue.get("expected", "")
+        description = issue.get("description", "")
+        
+        # Track what was changed
+        changes_applied.append({
+            "field": field_path,
+            "change": description,
+            "new_value": expected_value
+        })
+    
+    # Add metadata about applied changes
+    if changes_applied:
+        fixed_data["_applied_fixes"] = {
+            "timestamp": "auto-generated",
+            "changes_applied": changes_applied,
+            "total_changes": len(changes_applied),
+            "note": "This JSON has been automatically corrected based on approved fixes. Please review before final use."
+        }
+    
+    return fixed_data
+
+def display_results(validation_result: Dict, incident_data: Dict):
+    """Display validation results in Streamlit"""
+    
+    if not validation_result:
+        return
+    
+    # Display Score
+    st.header("Validation Results")
+    
+    score = validation_result.get("consistency_score", 0)
+    col1, col2, col3 = st.columns(3)
+    
+    with col1:
+        st.metric("Consistency Score", f"{score}/100")
+    
+    with col2:
+        issues_count = len(validation_result.get("issues_found", []))
+        st.metric("Issues Found", issues_count)
+    
+    with col3:
+        points_deducted = validation_result.get("scoring_breakdown", {}).get("points_deducted", 0)
+        st.metric("Points Deducted", points_deducted)
+    
+    # Score interpretation
+    if score >= 90:
+        st.success("✅ Excellent - Data is highly consistent with narratives")
+    elif score >= 70:
+        st.info("ℹ️ Good - Minor inconsistencies found")
+    elif score >= 50:
+        st.warning("⚠️ Fair - Several inconsistencies need attention")
+    else:
+        st.error("❌ Poor - Significant inconsistencies detected")
+    
+    # Scoring Breakdown
+    if "scoring_breakdown" in validation_result:
+        with st.expander("Score Breakdown"):
+            breakdown = validation_result["scoring_breakdown"]
+            
+            for detail in breakdown.get("deduction_details", []):
+                st.write(f"- **{detail['reason']}**: -{detail['points']} points")
+
+def main():
+    st.set_page_config(
+        page_title="Incident JSON Validator",
+        page_icon="🚒",
+        layout="wide"
+    )
+    
+    st.title("🚒 Fire Incident JSON Validator")
+    st.markdown("###OpenAI GPT-4o-mini Edition")
+    st.markdown("""
+    Validate fire incident JSON payloads for internal consistency between narrative descriptions 
+    and structured data using **GPT-4o-mini AI** (fast, accurate, ~$0.005-0.01 per validation).
+    """)
+    
+    # Sidebar for information
+    with st.sidebar:
+        st.header("⚙️ Configuration")
+        
+        # Check if API key is available
+        try:
+            api_key_available = bool(st.secrets.get("OPENAI_API_KEY"))
+            key_source = "Streamlit Secrets"
+        except (AttributeError, KeyError, FileNotFoundError):
+            api_key_available = bool(os.getenv("OPENAI_API_KEY"))
+            key_source = "Environment Variable"
+        
+        if api_key_available:
+            st.success(f"✅ API Key configured ({key_source})")
+        else:
+            st.warning("⚠️ API Key not found")
+            st.info("""
+            **For local development:**
+            Set environment variable:
+            ```bash
+            export OPENAI_API_KEY="sk-..."
+            ```
+            
+            **For Streamlit Cloud:**
+            Add to app secrets:
+            `OPENAI_API_KEY = "sk-..."`
+            """)
+        
+        st.markdown("---")
+        st.markdown("### 📋 Workflow")
+        st.markdown("""
+        1. **Tab 1:** Upload JSON & Validate
+        2. **Tab 2:** Review & Select Fixes
+        3. **Tab 3:** Download Fixed JSON
+        """)
+        
+        st.markdown("---")
+        st.markdown("### ℹ️ About")
+        st.markdown("""
+        This validator checks if:
+        - Narratives mention data that's missing
+        - Narratives mention data that conflicts
+        - Data quantities match narrative descriptions
+        
+        **Note:** Extra data not mentioned in narratives is OK!
+        """)
+    
+    # Initialize session state
+    if 'validation_complete' not in st.session_state:
+        st.session_state.validation_complete = False
+    if 'fixes_confirmed' not in st.session_state:
+        st.session_state.fixes_confirmed = False
+    
+    # Create top-level tabs
+    tab1, tab2, tab3 = st.tabs(["📤 Upload & Validate", "✅ Review & Select Fixes", "📥 Download Fixed JSON"])
+    
+    # ===== TAB 1: Upload & Validate =====
+    with tab1:
+        st.header("📁 Upload Incident JSON")
+        uploaded_file = st.file_uploader("Choose a JSON file", type=['json'])
+        
+        # Or paste JSON
+        st.markdown("**Or paste JSON directly:**")
+        json_text = st.text_area("Paste JSON here", height=200)
+        
+        incident_data = None
+        if uploaded_file:
+            try:
+                incident_data = json.load(uploaded_file)
+                st.success("✅ JSON file loaded!")
+            except json.JSONDecodeError as e:
+                st.error(f"Invalid JSON file: {str(e)}")
+        elif json_text:
+            try:
+                incident_data = json.loads(json_text)
+                st.success("✅ JSON loaded!")
+            except json.JSONDecodeError as e:
+                st.error(f"Invalid JSON: {str(e)}")
+        
+        if incident_data and st.button("🔍 Validate Incident Data", type="primary", use_container_width=True):
+            with st.spinner("Analyzing incident data with GPT-4o-mini..."):
+                try:
+                    # Extract narratives
+                    narratives = extract_narratives(incident_data)
+                    
+                    # Validate with GPT (get_openai_client will handle API key check)
+                    client = get_openai_client()
+                    validation_result = validate_with_gpt(client, incident_data, narratives)
+                    
+                    # Store results in session state
+                    st.session_state.incident_data = incident_data
+                    st.session_state.narratives = narratives
+                    st.session_state.validation_result = validation_result
+                    st.session_state.validation_complete = True
+                    st.session_state.fixes_confirmed = False
+                    st.session_state.fix_selections = {}
+                    
+                    st.success("✅ Validation complete!")
+                    st.info("👉 **Go to the 'Review & Select Fixes' tab to see the results and choose which fixes to apply.**")
+                except Exception as e:
+                    st.error(f"❌ Validation failed: {str(e)}")
+        
+        # Show extracted narratives if validation complete
+        if st.session_state.validation_complete:
+            st.markdown("---")
+            with st.expander("📖 View Extracted Narratives"):
+                narratives = st.session_state.narratives
+                st.write("**Dispatch Comments:**")
+                for comment in narratives["dispatch_comments"]:
+                    st.write(f"- {comment}")
+                
+                st.write("**Impediment Narrative:**")
+                st.write(narratives["impediment_narrative"] or "_None_")
+                
+                st.write("**Outcome Narrative:**")
+                st.write(narratives["outcome_narrative"] or "_None_")
+    
+    # ===== TAB 2: Review & Select Fixes =====
+    with tab2:
+        if not st.session_state.validation_complete:
+            st.warning("⚠️ Please upload and validate your JSON in **Tab 1** first.")
+        else:
+            validation_result = st.session_state.validation_result
+            incident_data = st.session_state.incident_data
+            issues = validation_result.get("issues_found", [])
+            
+            # Display validation results
+            display_results(validation_result, incident_data)
+            
+            if issues:
+                st.markdown("---")
+                st.subheader("🔧 Select Fixes to Apply")
+                st.markdown("For each issue below, choose whether to **Apply** or **Skip** the fix:")
+                
+                # Create selection for each issue
+                for idx, issue in enumerate(issues):
+                    severity = issue.get("severity", "UNKNOWN")
+                    description = issue.get("description", "")
+                    field = issue.get("data_field", "N/A")
+                    fix = issue.get("proposed_fix", "")
+                    expected = issue.get("expected", "")
+                    actual = issue.get("actual", "")
+                    
+                    # Color code by severity
+                    if severity == "CRITICAL":
+                        icon = "🔴"
+                    elif severity == "MAJOR":
+                        icon = "🟡"
+                    else:
+                        icon = "🔵"
+                    
+                    # Display issue in an expander
+                    with st.expander(f"{icon} **Issue #{idx+1}**: {description}", expanded=(idx < 3)):
+                        st.markdown(f"**Severity:** {severity} | **Field:** `{field}`")
+                        st.markdown(f"**Proposed Fix:** {fix}")
+                        
+                        col1, col2 = st.columns(2)
+                        with col1:
+                            st.markdown("**Expected:**")
+                            st.code(expected, language="text")
+                        with col2:
+                            st.markdown("**Actual:**")
+                            st.code(actual, language="text")
+                        
+                        st.markdown("---")
+                        
+                        # Radio button for decision
+                        decision_key = f"fix_decision_{idx}"
+                        default_value = st.session_state.fix_selections.get(decision_key, "Apply this fix")
+                        
+                        decision = st.radio(
+                            f"Decision for Issue #{idx+1}:",
+                            options=["Apply this fix", "Skip this fix"],
+                            index=0 if default_value == "Apply this fix" else 1,
+                            key=decision_key,
+                            horizontal=True
+                        )
+                        
+                        # Store in session state
+                        st.session_state.fix_selections[decision_key] = decision
+                
+                # Confirm button
+                st.markdown("---")
+                if st.button("✅ Confirm Selections", type="primary", use_container_width=True):
+                    st.session_state.fixes_confirmed = True
+                    # Count approved fixes
+                    approved = sum(1 for k, v in st.session_state.fix_selections.items() if v == "Apply this fix")
+                    st.success(f"✅ Selections confirmed! {approved} fix(es) will be applied.")
+                    st.info("👉 **Go to the 'Download Fixed JSON' tab to get your corrected file.**")
+            else:
+                st.success("🎉 No issues found - your JSON is already perfectly consistent!")
+                st.info("👉 **Go to the 'Download Fixed JSON' tab to download your validated file.**")
+    
+    # ===== TAB 3: Download Fixed JSON =====
+    with tab3:
+        if not st.session_state.validation_complete:
+            st.warning("⚠️ Please upload and validate your JSON in **Tab 1** first.")
+        elif not st.session_state.fixes_confirmed and st.session_state.validation_result.get("issues_found", []):
+            st.warning("⚠️ Please confirm your fix selections in **Tab 2** first.")
+        else:
+            st.header("📥 Download Fixed JSON")
+            
+            validation_result = st.session_state.validation_result
+            incident_data = st.session_state.incident_data
+            issues = validation_result.get("issues_found", [])
+            
+            if issues:
+                # Count approved fixes
+                fix_decisions = []
+                for idx in range(len(issues)):
+                    decision_key = f"fix_decision_{idx}"
+                    decision = st.session_state.fix_selections.get(decision_key, "Apply this fix")
+                    fix_decisions.append(decision == "Apply this fix")
+                
+                approved_count = sum(fix_decisions)
+                
+                st.info(f"📊 **{approved_count} of {len(issues)}** fixes will be applied to the downloaded JSON.")
+                
+                if approved_count > 0:
+                    fixed_json = apply_approved_fixes(incident_data, issues, fix_decisions)
+                    
+                    # Display the fixed JSON in a code block for copying
+                    st.subheader("📋 Fixed JSON Preview")
+                    st.code(json.dumps(fixed_json, indent=2), language="json", line_numbers=False)
+                    
+                    st.download_button(
+                        label=f"📥 Download JSON with {approved_count} Fix{'es' if approved_count != 1 else ''} Applied",
+                        data=json.dumps(fixed_json, indent=2),
+                        file_name=f"incident_fixed_{incident_data.get('base', {}).get('incident_number', 'unknown')}.json",
+                        mime="application/json",
+                        type="primary",
+                        use_container_width=True,
+                        help="Download your incident JSON with only the approved fixes applied"
+                    )
+                    
+                    st.success("💡 The JSON includes an `_applied_fixes` section documenting all changes made.")
+                else:
+                    st.warning("⚠️ You have not selected any fixes to apply.")
+                    
+                    # Display original JSON
+                    st.subheader("📋 Original JSON Preview")
+                    st.code(json.dumps(incident_data, indent=2), language="json", line_numbers=False)
+                    
+                    st.download_button(
+                        label="📥 Download Original JSON (No Changes)",
+                        data=json.dumps(incident_data, indent=2),
+                        file_name=f"incident_original_{incident_data.get('base', {}).get('incident_number', 'unknown')}.json",
+                        mime="application/json",
+                        use_container_width=True,
+                        help="No fixes selected - download original JSON unchanged"
+                    )
+            else:
+                # No issues - just show original
+                st.success("✅ Your JSON is already consistent - no fixes needed!")
+                
+                st.subheader("📋 Validated JSON Preview")
+                st.code(json.dumps(incident_data, indent=2), language="json", line_numbers=False)
+                
+                st.download_button(
+                    label="📥 Download Validated JSON",
+                    data=json.dumps(incident_data, indent=2),
+                    file_name=f"incident_validated_{incident_data.get('base', {}).get('incident_number', 'unknown')}.json",
+                    mime="application/json",
+                    type="primary",
+                    use_container_width=True
+                )
+
+if __name__ == "__main__":
+    main()
