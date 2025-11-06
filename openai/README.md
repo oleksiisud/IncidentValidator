@@ -18,25 +18,29 @@ A Streamlit application that validates fire incident JSON payloads for internal 
 ### What Gets Flagged (Loses Points):
 
 - **Missing Data**: Narrative mentions something that's absent in structured data
-  - Example: "rescued a 70yo female and baby" but `casualty_rescues` has 0 or 1 elements
   
 - **Inconsistent Data**: Narrative mentions something that conflicts with structured data
-  - Example: "rescued a 70yo female and baby" but `casualty_rescues` shows two 30yo males
-  
+
 - **Conflicting Types**: Narrative indicates one type but structured data shows another
-  - Example: Outcome mentions "structure fire" but incident type is `FIRE||OUTDOOR*`
 
 ### What Does NOT Get Flagged (No Penalty):
 
 - **Extra Data**: Structured data contains more than what's mentioned in narratives
-  - Example: Narrative mentions 1 rescue but data has 4 rescues ✅ OK
   
 - **Unmentioned Data**: Narratives don't mention something that exists in data
-  - Example: No rescue mentioned but data has 4 rescues ✅ OK
 
 ## Installation
 
-1. **Clone or download this repository**
+1. **Set up the virtual environment**
+```bash
+python -m venv .venv
+# Windows
+.\.venv\Scripts\activate
+# Mac
+source .venv/bin/activate
+
+cd openai
+```
 
 2. **Install dependencies:**
 ```bash
@@ -44,13 +48,7 @@ pip install -r requirements.txt
 ```
 
 3. **Set up OpenAI API key:**
-
-   Option A: Environment variable
-   ```bash
-   export OPENAI_API_KEY="your-api-key-here"
-   ```
-   
-   Option B: Enter in the app sidebar when running
+Enter in the .env file `OPEN_AI_KEY=`
 
 ## Usage
 
@@ -151,8 +149,4 @@ The app uses **GPT-4o-mini**, which is OpenAI's most cost-effective model:
 - Check your OpenAI API key is valid
 - Ensure you have sufficient API credits
 - Check your internet connection
-
-## License
-
-This tool is provided as-is for fire department incident data validation purposes.
 

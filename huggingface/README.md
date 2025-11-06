@@ -1,20 +1,20 @@
 # Fire Incident JSON Validator - Hugging Face Edition 🤗
 
-A **100% FREE** alternative using open-source AI models via Hugging Face Inference API!
+A free alternative using open-source AI models via Hugging Face Inference API
 
 ## Why Use the Hugging Face Version? 🎯
 
-✅ **Completely FREE** - No API costs, unlimited usage
-✅ **Open Source** - Uses community models like Mistral, Llama, Zephyr
-✅ **Privacy Friendly** - Can self-host models if needed
-✅ **No Vendor Lock-in** - Not tied to OpenAI
-✅ **Multiple Model Options** - Choose based on your needs
+**Completely FREE** - No API costs, unlimited usage
+**Open Source** - Uses community models like Mistral, Llama, Zephyr
+**Privacy Friendly** - Can self-host models if needed
+**No Vendor Lock-in** - Not tied to OpenAI
+**Multiple Model Options** - Choose based on your needs
 
 ## Quick Comparison
 
 | Feature | OpenAI Version | Hugging Face Version |
 |---------|----------------|---------------------|
-| **Cost** | ~$0.005-0.01 per validation | **FREE** 🎉 |
+| **Cost** | ~$0.005-0.01 per validation | free |
 | **Speed** | 2-5 seconds | 10-30 seconds |
 | **Quality** | Excellent | Very Good |
 | **Setup** | OpenAI API key | HF Token (free) |
@@ -22,12 +22,23 @@ A **100% FREE** alternative using open-source AI models via Hugging Face Inferen
 
 ## Installation
 
-### 1. Install Dependencies
+### 1. Set up the virtual environment
+```bash
+python -m venv .venv
+# Windows
+.\.venv\Scripts\activate
+# Mac
+source .venv/bin/activate
+
+cd openai
+```
+
+### 2. Install dependencies:
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Get Free Hugging Face Token
+### 3. Get Free Hugging Face Token
 1. Go to: https://huggingface.co/settings/tokens
 2. Click "New token"
 3. Name it (e.g., "incident-validator")
@@ -35,20 +46,10 @@ pip install -r requirements.txt
 5. Click "Create"
 6. Copy your token
 
-### 3. Set Your Token
-**Windows:**
-```bash
-set HF_TOKEN=your-token-here
-```
+### 4. Set Your Token
+Enter in the .env file `HF_TOKEN=`
 
-**Mac/Linux:**
-```bash
-export HF_TOKEN=your-token-here
-```
-
-**Or** enter it in the app sidebar when running!
-
-### 4. Run the App
+### 5. Run the App
 ```bash
 streamlit run incident_validator_app_hf.py
 ```
@@ -57,18 +58,12 @@ streamlit run incident_validator_app_hf.py
 
 1. **Open the app** (runs in browser at http://localhost:8501)
 2. **Enter HF token** in sidebar (if not set as environment variable)
-3. **Choose model** - Mistral 7B recommended for best balance
+3. **Choose model** - Zephyr 7B recommended for best balance
 4. **Upload or paste** your incident JSON
 5. **Click "🔍 Validate"**
 6. **Review results** - may take 10-30 seconds
 
 ## Available Models
-
-### Mistral 7B Instruct ⭐ (Recommended)
-- **Best balance** of speed and quality
-- Fast inference (~10-15 seconds)
-- Good instruction following
-- **Model ID:** `mistralai/Mistral-7B-Instruct-v0.2`
 
 ### Zephyr 7B Beta
 - Excellent for chat/instructions
@@ -82,12 +77,6 @@ streamlit run incident_validator_app_hf.py
 - Moderate speed
 - **Model ID:** `meta-llama/Llama-2-7b-chat-hf`
 
-### Mixtral 8x7B Instruct 🚀 (Best Quality)
-- **Highest quality** results
-- Slower (~20-30 seconds)
-- Best for critical validations
-- **Model ID:** `mistralai/Mixtral-8x7B-Instruct-v0.1`
-
 ## How It Works
 
 ```
@@ -100,7 +89,7 @@ The app:
 2. Sends prompt to Hugging Face API
 3. Open-source model analyzes consistency
 4. Returns scores, issues, and fixes
-5. **All completely free!**
+5. All completely free!
 
 ## First-Time Model Loading
 
@@ -130,10 +119,10 @@ The app:
 
 ## Limitations
 
-⚠️ **Slower:** 10-30 seconds vs 2-5 seconds for OpenAI
-⚠️ **Cold Start:** First request may take longer (model loading)
-⚠️ **JSON Parsing:** May occasionally need retry if model response isn't perfect JSON
-⚠️ **Internet Required:** Needs connection to Hugging Face API
+**Slower:** 10-30 seconds vs 2-5 seconds for OpenAI
+**Cold Start:** First request may take longer (model loading)
+**JSON Parsing:** May occasionally need retry if model response isn't perfect JSON
+**Internet Required:** Needs connection to Hugging Face API
 
 ## Tips for Best Results
 
@@ -184,14 +173,14 @@ See Hugging Face documentation for details.
 
 ## Comparison with OpenAI Version
 
-### When to Use HF Version ✅
-- Cost is primary concern (FREE!)
+### When to Use HF Version
+- Cost is primary concern
 - Don't mind waiting 10-30 seconds
 - Prefer open-source solutions
 - Want model flexibility
 - Privacy is important
 
-### When to Use OpenAI Version ✅
+### When to Use OpenAI Version
 - Need fast results (2-5 seconds)
 - Want most consistent quality
 - Already have OpenAI credits
@@ -226,68 +215,9 @@ streamlit run incident_validator_app_hf.py
 With `test_incident_with_issues.json`:
 
 ```
-✅ Model: Mistral 7B Instruct
-✅ Time: ~15 seconds (first run), ~10 seconds (subsequent)
-✅ Score: ~25-40/100 (correctly identifies issues)
-✅ Issues: 6-7 found (similar to OpenAI version)
-✅ Cost: $0.00 (FREE!)
+Model: Mistral 7B Instruct
+Time: ~15 seconds (first run), ~10 seconds (subsequent)
+Score: ~25-40/100 (correctly identifies issues)
+Issues: 6-7 found (similar to OpenAI version)
+Cost: $0.00 (FREE!)
 ```
-
-## Getting Your Free HF Token
-
-**Step-by-step:**
-
-1. Go to: https://huggingface.co/settings/tokens
-2. Sign up/login (free account)
-3. Click "New token"
-4. Give it a name: "incident-validator"
-5. Select role: **Read**
-6. Click "Create"
-7. Copy token (starts with `hf_...`)
-8. Paste in app sidebar or set as environment variable
-
-**That's it!** No credit card, no billing, completely free!
-
-## Community & Support
-
-- **Hugging Face Community:** https://huggingface.co/
-- **Model Cards:** See documentation for each model
-- **Issues:** Report bugs on GitHub
-- **Discussions:** Join HF community forums
-
-## License & Attribution
-
-This app uses:
-- **Mistral AI** models (Apache 2.0)
-- **Meta Llama** models (Llama 2 License)
-- **Hugging Face** models (various open licenses)
-
-All models are used via Hugging Face Inference API under their terms of service.
-
-## Roadmap
-
-Future improvements:
-- [ ] Support for more models
-- [ ] Batch processing mode
-- [ ] Response caching
-- [ ] Local inference option
-- [ ] Custom model fine-tuning support
-
-## Conclusion
-
-The Hugging Face version gives you a **completely free, open-source alternative** for validating incident JSON files. While slightly slower than OpenAI, it's perfect for:
-
-- Learning and testing
-- Budget-conscious organizations
-- Batch processing
-- Privacy-sensitive data
-- Open-source preference
-
-**Try it now - it's FREE!** 🎉
-
----
-
-**Need setup help?** See main README.md
-**Want OpenAI version?** Use `incident_validator_app.py`
-**Questions?** Check troubleshooting section above
-

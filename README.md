@@ -27,43 +27,18 @@ A complete Streamlit application that validates fire incident JSON payloads for 
    - Validation rules explanation
    - Troubleshooting guide
 
-4. **`QUICKSTART.md`**
-   - 3-minute setup guide
-   - First test walkthrough
-   - Common issues and solutions
-   - Quick reference for validation logic
-
-5. **`TEST_ISSUES_EXPLANATION.md`**
-   - Documentation of intentional test issues
-   - Expected validation results
-   - Scoring breakdown explanation
-
-6. **`PROJECT_SUMMARY.md`** (This file)
-   - Complete project overview
-
 ### Test Files
 7. **`test_incident_with_issues.json`**
    - Sample incident JSON with 7 intentional inconsistencies
    - Ready-to-use test file
    - Demonstrates all issue types (CRITICAL, MAJOR, MINOR)
 
-### Launch Scripts
-8. **`run_app.bat`** (Windows)
-   - One-click Windows launcher
-   - Automatic dependency check
-   - API key validation
-
-9. **`run_app.sh`** (Mac/Linux)
-   - One-click Unix launcher
-   - Automatic dependency check
-   - API key validation
-
 ## Key Features
 
 ### 1. Smart Validation Logic
-- ✅ Only flags issues where narratives mention something missing/conflicting
-- ✅ Does NOT penalize extra data not mentioned in narratives
-- ✅ Focuses on internal consistency between text and structured data
+- Only flags issues where narratives mention something missing/conflicting
+- Does NOT penalize extra data not mentioned in narratives
+- Focuses on internal consistency between text and structured data
 
 ### 2. Comprehensive Analysis
 Validates against three narrative fields:
@@ -96,33 +71,24 @@ Validates against three narrative fields:
 ### What Gets Flagged (Loses Points)
 
 #### 1. Missing Data
-Narrative mentions something absent in structured data:
-- "rescued a 70yo female and baby" but 0-1 casualty_rescues → **CRITICAL**
-- Mentions 4 units but fewer than 4 unit responses → **MAJOR**
+Narrative mentions something absent in structured data
 
 #### 2. Inconsistent Data
-Narrative conflicts with structured data:
-- "rescued 70yo female and baby" but data shows 30yo males → **CRITICAL**
-- Mentions bedroom rescue but data shows living room → **MAJOR**
+Narrative conflicts with structured data
 
 #### 3. Conflicting Types
-Narrative indicates one type but data shows another:
-- Narrative says "structure fire" but type is FIRE||OUTDOOR* → **CRITICAL**
+Narrative indicates one type but data shows another
 
 ### What Does NOT Get Flagged (No Penalty)
 
 #### 1. Extra Data
-Structured data contains more than narratives mention:
-- Narrative mentions 1 rescue, data has 4 → ✅ OK
-- No rescues mentioned, data has 4 → ✅ OK
+Structured data contains more than narratives mention
 
 #### 2. More Specific Data
-Data is more detailed than narrative:
-- Narrative says "fire", data specifies exact type → ✅ OK
+Data is more detailed than narrative
 
 #### 3. Additional Details
-Data includes information not in narratives:
-- 6 unit responses but only 4 mentioned → ✅ OK
+Data includes information not in narratives
 
 ## Technical Architecture
 
@@ -170,66 +136,6 @@ Contains 7 intentional issues:
 
 **Expected Score**: 25-40/100 (Poor consistency)
 
-## Quick Start
-
-### 1. Install (30 seconds)
-```bash
-pip install -r requirements.txt
-```
-
-### 2. Set API Key (30 seconds)
-```bash
-# Windows
-set OPENAI_API_KEY=your-key-here
-
-# Mac/Linux
-export OPENAI_API_KEY=your-key-here
-```
-
-### 3. Run (30 seconds)
-```bash
-streamlit run incident_validator_app.py
-```
-
-### 4. Test (1 minute)
-- Upload `test_incident_with_issues.json`
-- Click "🔍 Validate"
-- Review results
-
-## Use Cases
-
-### 1. Quality Assurance
-- Validate incident reports before submission
-- Ensure narratives match structured data
-- Catch data entry errors
-
-### 2. Data Cleaning
-- Identify inconsistencies in historical data
-- Generate fix recommendations
-- Improve data quality over time
-
-### 3. Training
-- Train staff on proper incident reporting
-- Demonstrate common consistency issues
-- Show examples of well-formed reports
-
-### 4. Compliance
-- Ensure reports meet consistency standards
-- Document validation results
-- Track improvement metrics
-
-## Future Enhancements (Optional)
-
-### Potential Additions
-- [ ] Batch validation of multiple files
-- [ ] Historical tracking of validation scores
-- [ ] Auto-apply fixes (with confirmation)
-- [ ] Custom validation rule configuration
-- [ ] Export fixes as JSON patches
-- [ ] Integration with incident management systems
-- [ ] Offline mode with local LLM
-- [ ] Multi-language narrative support
-
 ### Current Limitations
 - Requires internet connection for GPT API
 - Requires OpenAI API key and credits
@@ -256,11 +162,11 @@ project/
 ## Success Metrics
 
 The validator is working correctly when it:
-- ✅ Identifies all 7 issues in the test file
-- ✅ Provides scores in expected range (25-40 for test file)
-- ✅ Does not flag extra data as issues
-- ✅ Gives specific, actionable fix recommendations
-- ✅ Correctly categorizes issue severity
+- Identifies all 7 issues in the test file
+- Provides scores in expected range (25-40 for test file)
+- Does not flag extra data as issues
+- Gives specific, actionable fix recommendations
+- Correctly categorizes issue severity
 
 ## Support & Troubleshooting
 
@@ -270,23 +176,4 @@ The validator is working correctly when it:
 3. **Import errors**: Reinstall requirements.txt
 4. **Port conflicts**: Use `streamlit run --server.port 8502`
 
-### Documentation Resources
-- `README.md` - Complete documentation
-- `QUICKSTART.md` - Fast setup guide
-- `TEST_ISSUES_EXPLANATION.md` - Test file details
-- `IncidentPayloadDefinitions.txt` - Data model reference
-
-## Conclusion
-
-This is a complete, production-ready Streamlit application for validating fire incident JSON payloads. It uses AI to intelligently check for consistency between narrative descriptions and structured data, following specific rules about when to flag issues vs. when extra data is acceptable.
-
-The application is:
-- ✅ Fully functional and tested
-- ✅ Well-documented with multiple guides
-- ✅ Cost-effective (uses cheapest GPT model)
-- ✅ User-friendly with intuitive interface
-- ✅ Production-ready with proper error handling
-- ✅ Includes test data and validation examples
-
-Ready to use immediately!
 
