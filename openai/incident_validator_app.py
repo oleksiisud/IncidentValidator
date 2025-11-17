@@ -85,12 +85,25 @@ STRUCTURED DATA SUMMARY:
     "casualty_rescues_count": len(incident_data.get("casualty_rescues", [])),
     "casualty_rescues": incident_data.get("casualty_rescues", []),
     "unit_responses_count": len(incident_data.get("unit_responses", [])),
-    "unit_responses": [{"unit_id": u.get("reported_unit_id"), "unit_neris_id": u.get("unit_neris_id")} for u in incident_data.get("unit_responses", [])],
-    "dispatch_unit_responses_count": len(incident_data.get("dispatch", {}).get("unit_responses", [])),
-    "dispatch_unit_responses": [{"unit_id": u.get("reported_unit_id"), "unit_neris_id": u.get("unit_neris_id")} for u in incident_data.get("dispatch", {}).get("unit_responses", [])],
-    "displacement_count": incident_data.get("base", {}).get("displacement_count"),
-    "people_present": incident_data.get("base", {}).get("people_present"),
-    "animals_rescued": incident_data.get("base", {}).get("animals_rescued"),
+    "unit_responses": [{"reported_unit_id": u.get("reported_unit_id"), "unit_neris_id": u.get("unit_neris_id")} for u in incident_data.get("unit_responses", [])],
+    "dispatch": {
+        "incident_number": incident_data.get("dispatch", {}).get("incident_number"),
+        "incident_code": incident_data.get("dispatch", {}).get("incident_code"),
+        "disposition": incident_data.get("dispatch", {}).get("disposition"),
+        "unit_responses_count": len(incident_data.get("dispatch", {}).get("unit_responses", [])),
+        "unit_responses": [{"reported_unit_id": u.get("reported_unit_id"), "unit_neris_id": u.get("unit_neris_id")} for u in incident_data.get("dispatch", {}).get("unit_responses", [])]
+    },
+    "base": {
+        "incident_number": incident_data.get("base", {}).get("incident_number"),
+        "department_neris_id": incident_data.get("base", {}).get("department_neris_id"),
+        "displacement_count": incident_data.get("base", {}).get("displacement_count"),
+        "displacement_causes": incident_data.get("base", {}).get("displacement_causes", []),
+        "people_present": incident_data.get("base", {}).get("people_present"),
+        "animals_rescued": incident_data.get("base", {}).get("animals_rescued")
+    },
+    "special_modifiers": incident_data.get("special_modifiers", []),
+    "aids": incident_data.get("aids", []),
+    "nonfd_aids": incident_data.get("nonfd_aids", []),
     "fire_detail": incident_data.get("fire_detail", {}),
     "hazsit_detail": incident_data.get("hazsit_detail", {}),
     "medical_details": incident_data.get("medical_details", []),
@@ -123,7 +136,12 @@ OUTPUT FORMAT - Return ONLY this JSON structure (no other text):
       "data_field": "<field path in JSON that has the issue>",
       "expected": "<what was expected based on narrative>",
       "actual": "<what was actually found in data>",
-      "proposed_fix": "<specific fix to apply>"
+      "proposed_fix": "<specific fix to apply>",
+      "confidence_scores": {{
+        "incorrectness_confidence": <number from 0-100, how confident we are this is incorrect>,
+        "fix_confidence": <number from 0-100, how confident we are the proposed fix is correct>,
+        "narrative_clarity": <number from 0-100, how clear/unambiguous the narrative reference is>
+      }}
     }}
   ],
   "scoring_breakdown": {{
@@ -179,12 +197,18 @@ def apply_approved_fixes(incident_data: Dict, issues: List[Dict], approved_fixes
         field_path = issue.get("data_field", "")
         expected_value = issue.get("expected", "")
         description = issue.get("description", "")
+        confidence_scores = issue.get("confidence_scores", {})
         
         # Track what was changed
         changes_applied.append({
             "field": field_path,
             "change": description,
-            "new_value": expected_value
+            "new_value": expected_value,
+            "confidence_scores": {
+                "incorrectness_confidence": confidence_scores.get("incorrectness_confidence", 0),
+                "fix_confidence": confidence_scores.get("fix_confidence", 0),
+                "narrative_clarity": confidence_scores.get("narrative_clarity", 0)
+            }
         })
     
     # Add metadata about applied changes
@@ -395,6 +419,10 @@ def main():
                     fix = issue.get("proposed_fix", "")
                     expected = issue.get("expected", "")
                     actual = issue.get("actual", "")
+                    confidence_scores = issue.get("confidence_scores", {})
+                    incorrectness_conf = confidence_scores.get("incorrectness_confidence", 0)
+                    fix_conf = confidence_scores.get("fix_confidence", 0)
+                    narrative_clarity = confidence_scores.get("narrative_clarity", 0)
                     
                     # Color code by severity
                     if severity == "CRITICAL":
@@ -408,6 +436,47 @@ def main():
                     with st.expander(f"{icon} **Issue #{idx+1}**: {description}", expanded=(idx < 3)):
                         st.markdown(f"**Severity:** {severity} | **Field:** `{field}`")
                         st.markdown(f"**Proposed Fix:** {fix}")
+                        
+                        # Display confidence scores
+                        st.markdown("**Confidence Scores:**")
+                        conf_col1, conf_col2, conf_col3 = st.columns(3)
+                        with conf_col1:
+                            # Color code confidence levels
+                            if incorrectness_conf >= 80:
+                                conf_color = "🟢"
+                            elif incorrectness_conf >= 60:
+                                conf_color = "🟡"
+                            else:
+                                conf_color = "🔴"
+                            st.metric(
+                                f"{conf_color} Incorrectness Confidence",
+                                f"{incorrectness_conf}%",
+                                help="How confident we are this is actually incorrect"
+                            )
+                        with conf_col2:
+                            if fix_conf >= 80:
+                                conf_color = "🟢"
+                            elif fix_conf >= 60:
+                                conf_color = "🟡"
+                            else:
+                                conf_color = "🔴"
+                            st.metric(
+                                f"{conf_color} Fix Confidence",
+                                f"{fix_conf}%",
+                                help="How confident we are the proposed fix is correct"
+                            )
+                        with conf_col3:
+                            if narrative_clarity >= 80:
+                                conf_color = "🟢"
+                            elif narrative_clarity >= 60:
+                                conf_color = "🟡"
+                            else:
+                                conf_color = "🔴"
+                            st.metric(
+                                f"{conf_color} Narrative Clarity",
+                                f"{narrative_clarity}%",
+                                help="How clear and unambiguous the narrative reference is"
+                            )
                         
                         col1, col2 = st.columns(2)
                         with col1:
@@ -473,6 +542,61 @@ def main():
                 
                 if approved_count > 0:
                     fixed_json = apply_approved_fixes(incident_data, issues, fix_decisions)
+                    
+                    # Display applied fixes with confidence scores
+                    with st.expander("📊 View Applied Fixes with Confidence Scores", expanded=True):
+                        applied_fixes = fixed_json.get("_applied_fixes", {}).get("changes_applied", [])
+                        if applied_fixes:
+                            for fix_idx, change in enumerate(applied_fixes):
+                                st.markdown(f"### Fix #{fix_idx + 1}: {change.get('field', 'N/A')}")
+                                st.markdown(f"**Change:** {change.get('change', 'N/A')}")
+                                
+                                # Display confidence scores for this fix
+                                conf_scores = change.get("confidence_scores", {})
+                                if conf_scores:
+                                    conf_col1, conf_col2, conf_col3 = st.columns(3)
+                                    with conf_col1:
+                                        incorrectness_conf = conf_scores.get("incorrectness_confidence", 0)
+                                        if incorrectness_conf >= 80:
+                                            conf_color = "🟢"
+                                        elif incorrectness_conf >= 60:
+                                            conf_color = "🟡"
+                                        else:
+                                            conf_color = "🔴"
+                                        st.metric(
+                                            f"{conf_color} Incorrectness Confidence",
+                                            f"{incorrectness_conf}%"
+                                        )
+                                    with conf_col2:
+                                        fix_conf = conf_scores.get("fix_confidence", 0)
+                                        if fix_conf >= 80:
+                                            conf_color = "🟢"
+                                        elif fix_conf >= 60:
+                                            conf_color = "🟡"
+                                        else:
+                                            conf_color = "🔴"
+                                        st.metric(
+                                            f"{conf_color} Fix Confidence",
+                                            f"{fix_conf}%"
+                                        )
+                                    with conf_col3:
+                                        narrative_clarity = conf_scores.get("narrative_clarity", 0)
+                                        if narrative_clarity >= 80:
+                                            conf_color = "🟢"
+                                        elif narrative_clarity >= 60:
+                                            conf_color = "🟡"
+                                        else:
+                                            conf_color = "🔴"
+                                        st.metric(
+                                            f"{conf_color} Narrative Clarity",
+                                            f"{narrative_clarity}%"
+                                        )
+                                
+                                st.markdown(f"**New Value:** `{change.get('new_value', 'N/A')}`")
+                                if fix_idx < len(applied_fixes) - 1:
+                                    st.markdown("---")
+                        else:
+                            st.info("No fixes were applied.")
                     
                     # Display the fixed JSON in a code block for copying
                     st.subheader("📋 Fixed JSON Preview")
