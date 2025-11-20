@@ -1,0 +1,492 @@
+{
+"dispatch": {
+    "center_id": "1234",
+    "incident_number": "1725295157",
+    "incident_code": "STRF1",
+    "disposition": "Structure fire suppressed on first alarm, 1 occupant rescued, occupant refused treatment.",
+    "automatic_alarm": false,
+    "call_arrival": "2025-05-03T18:49:23+00:00",
+    "call_answered": "2025-05-03T18:49:47+00:00",
+    "call_create": "2025-05-03T18:50:02+00:00",
+    "incident_clear": "2025-05-03T19:36:33+00:00",
+    "unit_responses": [
+    {
+        "unit_neris_id": "FD24027077S000U001",
+        "reported_unit_id": "E84",
+        "point": {
+        "crs": 4326,
+        "geometry": {
+            "type": "Point",
+            "coordinates": [-76.820114, 39.186229]
+        }
+        },
+        "dispatch": "2025-05-03T18:50:12+00:00",
+        "enroute_to_scene": "2025-05-03T18:51:13+00:00",
+        "on_scene": "2025-05-03T18:53:54+00:00",
+        "unit_clear": "2025-05-03T19:36:33+00:00",
+        "unable_to_dispatch": false,
+        "response_mode": "EMERGENT",
+        "transport_mode": "NON_EMERGENT",
+        "med_responses": [
+        {
+
+        }
+        ]
+    },
+    {
+        "unit_neris_id": "FD24027077S000U011",
+        "reported_unit_id": "MED2",
+        "point": {
+        "crs": 4326,
+        "geometry": {
+            "type": "Point",
+            "coordinates": [-76.820114, 39.186229]
+        }
+        },
+        "dispatch": "2025-05-03T18:50:12+00:00",
+        "enroute_to_scene": "2025-05-03T18:50:56+00:00",
+        "on_scene": "2025-05-03T18:52:47+00:00",
+        "unit_clear": "2025-05-03T19:36:33+00:00",
+        "unable_to_dispatch": false,
+        "response_mode": "EMERGENT",
+        "med_responses": [
+        {
+
+        }
+        ]
+    },
+    {
+        "unit_neris_id": "FD24027077S000U022",
+        "reported_unit_id": "BC1",
+        "point": {
+        "crs": 4326,
+        "geometry": {
+            "type": "Point",
+            "coordinates": [-76.820114, 39.186229]
+        }
+        },
+        "dispatch": "2025-05-03T18:50:12+00:00",
+        "enroute_to_scene": "2025-05-03T18:51:31+00:00",
+        "on_scene": "2025-05-03T18:54:12+00:00",
+        "unit_clear": "2025-05-03T19:36:33+00:00",
+        "unable_to_dispatch": false,
+        "response_mode": "NON_EMERGENT",
+        "med_responses": [
+        {
+
+        }
+        ]
+    }
+    ],
+    "location": {
+    "additional_attributes": {
+
+    },
+    "place_type": "OFFICE",
+    "postal_community": "Columbia",
+    "county": "Howard County",
+    "state": "MD",
+    "postal_code": "21045",
+    "postal_code_extension": "5856",
+    "country": "US",
+    "street_prefix_modifier": "Old",
+    "street": "Dobbin",
+    "street_postfix": "LANE",
+    "number": 6200,
+    "subsite": "Fire Safety Research Institute",
+    "site": "Columbia Crossing",
+    "floor": "1",
+    "unit_prefix": "Suite",
+    "unit_value": "150",
+    "cross_streets": [],
+    "location_aliases": [
+        {
+        "cross_streets": [],
+        "location_aliases": []
+        }
+    ]
+    },
+    "tactic_timestamps": {
+    "water_on_fire": "2025-05-03T18:59:00+00:00",
+    "extrication_complete": "2025-05-03T19:01:00+00:00",
+    "suppression_complete": "2025-05-03T19:01:00+00:00"
+    },
+    "comments": [
+    {
+        "comment": "Dispatch for gas leak/CO with potential working fire.",
+        "timestamp": "2025-05-03T18:50:12Z"
+    }
+    ]
+},
+"base": {
+    "people_present": true,
+    "animals_rescued": 0,
+    "impediment_narrative": "Enhance.",
+    "outcome_narrative": "Final outcome narrative.",
+    "displacement_count": 4,
+    "displacement_causes": [
+    "FIRE",
+    "SMOKE"
+    ],
+    "department_neris_id": "FD24027077",
+    "incident_number": "1725295157",
+    "location": {
+    "additional_attributes": {
+
+    },
+    "place_type": "OFFICE",
+    "postal_community": "Columbia",
+    "county": "Howard County",
+    "state": "MD",
+    "postal_code": "21045",
+    "postal_code_extension": "5856",
+    "country": "US",
+    "street_prefix_modifier": "Old",
+    "street": "Dobbin",
+    "street_postfix": "LANE",
+    "number": 6200,
+    "subsite": "Fire Safety Research Institute",
+    "site": "Columbia Crossing",
+    "floor": "1",
+    "unit_prefix": "Suite",
+    "unit_value": "150",
+    "cross_streets": [],
+    "location_aliases": [
+        {
+        "cross_streets": [],
+        "location_aliases": []
+        }
+    ]
+    },
+    "point": {
+    "crs": 4326,
+    "geometry": {
+        "type": "Point",
+        "coordinates": [-76.815616, 39.201414]
+    }
+    },
+    "location_use": {
+    "use_type": "COMMERCIAL||OFFICE_OTHER_TECHNICAL_SERVICES",
+    "vacancy_cause": "NEW_CONSTRUCTION_REMODEL",
+    "secondary_use": "RESIDENTIAL||UNHOUSED_TEMPORARY_SHELTER",
+    "in_use": {
+        "in_use": true
+    }
+    }
+},
+"incident_types": [
+    {
+    "type": "FIRE||STRUCTURE_FIRE||ROOM_AND_CONTENTS_FIRE",
+    "primary": true
+    },
+    {
+    "type": "HAZSIT||HAZARDOUS_MATERIALS||GAS_LEAK_ODOR",
+    "primary": false
+    },
+    {
+    "type": "MEDICAL||INJURY||CARBON_MONOXIDE_OTHER_INHALATION_INJURY"
+    }
+],
+"special_modifiers": [
+    "URBAN_CONFLAGRATION",
+    "VIOLENCE_AGAINST_RESPONDER"
+],
+"aids": [
+    {
+    "department_neris_id": "FD48085117",
+    "aid_type": "SUPPORT_AID",
+    "aid_direction": "GIVEN"
+    }
+],
+"nonfd_aids": [
+    "UTILITIES_PUBLIC_WORKS",
+    "HOUSING_SERVICES"
+],
+"actions_tactics": {
+    "action_noaction": {
+    "type": "ACTION",
+    "actions": [
+        "EMERGENCY_MEDICAL_CARE||PATIENT_ASSESSMENT",
+        "EMERGENCY_MEDICAL_CARE||PROVIDE_ADVANCED_LIFE_SUPPORT",
+        "EMERGENCY_MEDICAL_CARE||PROVIDE_TRANSPORT",
+        "COMMAND_AND_CONTROL||ESTABLISH_INCIDENT_COMMAND",
+        "COMMAND_AND_CONTROL||INCIDENT_ASSESSMENT_COMPLETED",
+        "SUPPRESSION||STRUCTURAL_FIRE_SUPPRESSION||INTERIOR",
+        "VENTILATION||HORIZONTAL||DURING_SUPPRESSION",
+        "VENTILATION||HYDRAULIC||POST_SUPPRESSION",
+        "SEARCH_STRUCTURE||DOOR_INITIATED_SEARCH||PRIOR_TO_SUPPRESSION",
+        "SEARCH_STRUCTURE||WINDOW_INITIATED_SEARCH||DURING_SUPPRESSION",
+        "SALVAGE_AND_OVERHAUL",
+        "PERSONNEL_CONTAMINATION_REDUCTION||ON_SCENE_CONTAMINATION_REDUCTION"
+    ]
+    }
+},
+"unit_responses": [
+    {
+    "unit_neris_id": "FD24027077S000U001",
+    "reported_unit_id": "E84",
+    "staffing": 4,
+    "unable_to_dispatch": false,
+    "response_mode": "EMERGENT",
+    "transport_mode": "NON_EMERGENT",
+    "med_responses": [
+        {
+
+        }
+    ]
+    },
+    {
+    "unit_neris_id": "FD24027077S000U022",
+    "reported_unit_id": "BC1",
+    "staffing": 1,
+    "unable_to_dispatch": false,
+    "response_mode": "EMERGENT",
+    "med_responses": [
+        {
+
+        }
+    ]
+    },
+    {
+    "unit_neris_id": "FD24027077S000U011",
+    "reported_unit_id": "MED2",
+    "staffing": 2,
+    "unable_to_dispatch": false,
+    "response_mode": "NON_EMERGENT",
+    "med_responses": [
+        {
+        "at_patient": "2025-05-03T18:53:01+00:00"
+        }
+    ]
+    }
+],
+"tactic_timestamps": {
+    "command_established": "2025-05-03T18:53:59+00:00",
+    "completed_sizeup": "2025-05-03T18:55:08+00:00",
+    "extrication_complete": "2025-05-03T19:01:00+00:00"
+},
+"exposures": [
+    {
+    "location_detail": {
+        "type": "INTERNAL_EXPOSURE"
+    },
+    "location": {
+        "unit_prefix": "Suite",
+        "unit_value": "180"
+    },
+    "point": {
+        "crs": 4326,
+        "geometry": {
+        "type": "Point",
+        "coordinates": [-76.820114, 39.186229]
+        }
+    },
+    "displacement_count": 2,
+    "displacement_causes": [
+        "FIRE",
+        "SMOKE"
+    ],
+    "people_present": true,
+    "damage_type": "MODERATE_DAMAGE"
+    }
+],
+"casualty_rescues": [
+    {
+    "type": "FF",
+    "birth_month_year": "06/1972",
+    "gender": "MALE",
+    "race": "WHITE",
+    "rank": "Captain",
+    "years_of_service": 12,
+    "casualty": {
+        "injury_or_noninjury": {
+        "type": "INJURED_NONFATAL",
+        "cause": "STRUCK_CONTACT_WITH_OBJECT"
+        }
+    },
+    "rescue": {
+        "mayday": {
+        "mayday": true,
+        "relative_suppression_time": "PRE_SUPPRESSION",
+        "rit_activated": true
+        },
+        "ffrescue_or_nonffrescue": {
+        "type": "RESCUED_BY_FIREFIGHTER",
+        "removal_or_nonremoval": {
+            "type": "REMOVAL_FROM_STRUCTURE",
+            "room_type": "BEDROOM",
+            "gas_isolation": false,
+            "rescue_path_type": "REMOVAL_ALONG_ALT_PATH"
+        },
+        "impediments": [
+            "HOARDING_CONDITIONS",
+            "ACCESS_LIMITATIONS"
+        ]
+        }
+    }
+    },
+    {
+    "type": "NONFF",
+    "birth_month_year": "01/1995",
+    "casualty": {
+        "injury_or_noninjury": {
+        "type": "UNINJURED"
+        }
+    },
+    "rescue": {
+        "ffrescue_or_nonffrescue": {
+        "type": "RESCUED_BY_FIREFIGHTER",
+        "removal_or_nonremoval": {
+            "type": "REMOVAL_FROM_STRUCTURE",
+            "fire_removal": {
+            "relative_suppression_time": "PRE_SUPPRESSION"
+            },
+            "room_type": "BEDROOM",
+            "elevation_type": "ON_BED",
+            "gas_isolation": true
+        },
+        "actions": [],
+        "impediments": [
+            "HOARDING_CONDITIONS",
+            "ACCESS_LIMITATIONS"
+        ]
+        }
+    }
+    }
+],
+"fire_detail": {
+    "location_detail": {
+    "type": "STRUCTURE",
+    "arrival_condition": "SMOKE_SHOWING",
+    "progression_evident": true,
+    "damage_type": "MODERATE_DAMAGE",
+    "floor_of_origin": 1,
+    "room_of_origin_type": "UTILITY_ROOM",
+    "cause": "OPERATING_EQUIPMENT"
+    },
+    "water_supply": "TANK_WATER",
+    "suppression_appliances": [
+    "MEDIUM_DIAMETER_FIRE_HOSE",
+    "BOOSTER_FIRE_HOSE"
+    ],
+    "investigation_needed": "YES",
+    "investigation_types": [
+    "INVESTIGATED_ON_SCENE_RESOURCE"
+    ]
+},
+"hazsit_detail": {
+    "disposition": "COMPLETED_WITH_FIRE_SERVICE_PRESENT",
+    "evacuated": 2,
+    "chemicals": [
+    {
+        "dot_class": "GASES",
+        "name": "Carbon Monoxide",
+        "release_occurred": true,
+        "release": {
+        "physical_state": "GAS",
+        "released_into": "AIR",
+        "cause": "UNINTENTIONAL"
+        }
+    },
+    {
+        "dot_class": "GASES",
+        "name": "HYDROGEN CYANIDE",
+        "release_occurred": true,
+        "release": {
+        "physical_state": "GAS",
+        "released_into": "AIR",
+        "cause": "UNINTENTIONAL"
+        }
+    }
+    ]
+},
+"medical_details": [
+    {
+    "patient_care_report_id": "VAE456M1-02202025",
+    "patient_care_evaluation": "PATIENT_SUPPORT_SERVICES_PROVIDED",
+    "patient_status": "IMPROVED",
+    "transport_disposition": "OTHER_AGENCY_TRANSPORT"
+    }
+],
+"smoke_alarm": {
+    "presence": {
+    "type": "PRESENT",
+    "working": true,
+    "alarm_types": [
+        "INTERCONNECTED",
+        "HARDWIRED"
+    ],
+    "operation": {
+        "alerted_failed_other": {
+        "type": "OPERATED_ALERTED_OCCUPANT",
+        "occupant_action": "EVACUATED"
+        }
+    }
+    }
+},
+"fire_alarm": {
+    "presence": {
+    "type": "PRESENT",
+    "alarm_types": [
+        "MANUAL_AND_AUTOMATIC"
+    ],
+    "operation_type": "OPERATED_ALERTED_OCCUPANT"
+    }
+},
+"other_alarm": {
+    "presence": {
+    "type": "PRESENT",
+    "alarm_types": [
+        "HEAT_DETECTOR",
+        "CARBON_MONOXIDE"
+    ]
+    }
+},
+"fire_suppression": {
+    "presence": {
+    "type": "PRESENT",
+    "suppression_types": [
+        {
+        "type": "WET_PIPE_SPRINKLER_SYSTEM",
+        "full_partial": "FULL"
+        },
+        {
+        "type": "DRY_PIPE_SPRINKLER_SYSTEM",
+        "full_partial": "PARTIAL"
+        },
+        {
+        "type": "PRE_ACTION_SYSTEM"
+        }
+    ],
+    "operation_type": {
+        "effectiveness": {
+        "type": "OPERATED_EFFECTIVE",
+        "sprinklers_activated": 33
+        }
+    }
+    }
+},
+"cooking_fire_suppression": {
+    "presence": {
+    "type": "NOT_PRESENT"
+    }
+},
+"electric_hazards": [
+    {
+    "type": "CONSUMER_PRODUCTS||TOY",
+    "source_or_target": "SOURCE",
+    "fire_details": {
+        "reignition": false,
+        "suppression_types": [
+        "SUPPRESSION_WATER_ADDITIVE",
+        "FIRE_BLANKET"
+        ]
+    }
+    }
+],
+"csst_hazard": {
+    "ignition_source": true,
+    "lightning_suspected": "NO",
+    "grounded": "UNKNOWN"
+}
+}

@@ -4,6 +4,10 @@ from openai import OpenAI
 import os
 from typing import Dict, List, Tuple, Any
 import re
+from dotenv import load_dotenv
+
+# Load environment variables from .env file (for local development)
+load_dotenv()
 
 # Initialize OpenAI client
 @st.cache_resource
@@ -20,10 +24,17 @@ def get_openai_client():
         st.error("""
         ⚠️ **OpenAI API Key not found!**
         
-        For **local development**, set it as an environment variable:
-        ```bash
-        export OPENAI_API_KEY="sk-..."
-        ```
+        For **local development**, you can either:
+        
+        1. Create a `.env` file in the project root with:
+           ```
+           OPENAI_API_KEY=sk-...
+           ```
+        
+        2. Or set it as an environment variable:
+           ```bash
+           export OPENAI_API_KEY="sk-..."
+           ```
         
         For **Streamlit Cloud deployment**, add it to your app's secrets:
         1. Go to your app settings → Secrets
@@ -34,6 +45,25 @@ def get_openai_client():
         st.stop()
     
     return OpenAI(api_key=api_key)
+
+def load_example_json() -> Dict:
+    """Load the example JSON file to show correct structure"""
+    # Try multiple possible paths
+    possible_paths = [
+        os.path.join(os.path.dirname(os.path.dirname(__file__)), "example.json"),  # Parent dir
+        os.path.join(os.path.dirname(__file__), "..", "example.json"),  # Relative path
+        "example.json",  # Current directory
+        os.path.join(os.getcwd(), "example.json"),  # Working directory
+    ]
+    
+    for path in possible_paths:
+        try:
+            with open(path, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except (FileNotFoundError, OSError, json.JSONDecodeError):
+            continue
+    
+    return {}
 
 def extract_narratives(incident_data: Dict) -> Dict[str, Any]:
     """Extract narratives and comments from the incident data"""
@@ -59,6 +89,18 @@ def extract_narratives(incident_data: Dict) -> Dict[str, Any]:
 def create_validation_prompt(incident_data: Dict, narratives: Dict) -> str:
     """Create a detailed prompt for GPT to validate the incident data"""
     
+    # Load example JSON for reference
+    example_json = load_example_json()
+    example_section = ""
+    if example_json:
+        example_section = f"""
+REFERENCE: CORRECT JSON STRUCTURE EXAMPLE
+Below is an example of a correctly structured incident JSON payload. Use this as a reference for understanding the expected structure, field names, data types, and nesting:
+
+{json.dumps(example_json, indent=2)}
+
+"""
+    
     prompt = f"""You are an expert validator for fire department incident reports. Your task is to check if the structured data in an incident JSON payload is consistent with the narrative descriptions provided.
 
 CRITICAL: Respond ONLY with valid JSON. No explanations, no markdown, no text before or after the JSON.
@@ -67,8 +109,9 @@ VALIDATION RULES:
 - Only flag issues if narratives MENTION something that is missing or wrong in the data
 - DO NOT penalize if data has MORE than narratives mention (extra data is OK!)
 - Focus on: missing data, wrong demographics, count mismatches, type conflicts
+- Use the reference example below to understand the correct JSON structure and field formats
 
-NARRATIVES:
+{example_section}NARRATIVES:
 
 Dispatch Comments:
 {chr(10).join(f"- {comment}" for comment in narratives['dispatch_comments']) if narratives['dispatch_comments'] else "None"}
@@ -80,6 +123,8 @@ Outcome Narrative:
 {narratives['outcome_narrative'] or "None"}
 
 STRUCTURED DATA SUMMARY:
+IMPORTANT: The fields below marked with "_count" (like "casualty_rescues_count", "unit_responses_count") are COMPUTED HELPER FIELDS for validation purposes only. They DO NOT exist in the actual JSON structure. Arrays like "unit_responses" and "casualty_rescues" are just arrays - there are no separate count properties in the JSON.
+
 {json.dumps({
     "incident_types": incident_data.get("incident_types", []),
     "casualty_rescues_count": len(incident_data.get("casualty_rescues", [])),
@@ -111,18 +156,31 @@ STRUCTURED DATA SUMMARY:
     "exposures": incident_data.get("exposures", []),
 }, indent=2)}
 
+CRITICAL FIELD STRUCTURE RULES:
+- Arrays like "unit_responses" and "casualty_rescues" are just arrays - they have NO separate count properties
+- Only use field names that exist in the REFERENCE EXAMPLE JSON above
+- DO NOT create new properties like "unit_responses_count" or "casualty_rescues_count" - these are validation helpers only
+- When fixing fields, only include properties that exist in the actual JSON structure (see reference example)
+- Arrays contain objects with their own properties - refer to the reference example for the correct structure
+
 **Examples of what to flag:**
-- Outcome narrative mentions "rescued a 70yo female and baby" but casualty_rescues has 0 or 1 elements → ISSUE
-- Outcome narrative mentions "rescued a 70yo female and baby" but casualty_rescues shows two 30yo males → ISSUE
-- Dispatch comments mention 4 different unit IDs but fewer than 4 distinct unit responses → ISSUE
+- Outcome narrative mentions "rescued a 70yo female and baby" but casualty_rescues array has 0 or 1 elements → ISSUE
+- Outcome narrative mentions "rescued a 70yo female and baby" but casualty_rescues array shows two 30yo males → ISSUE
+- Dispatch comments mention 4 different unit IDs but unit_responses array has fewer than 4 distinct unit responses → ISSUE
 - Outcome narrative indicates structure fire but incident type is FIRE||OUTDOOR* → ISSUE
 - Narrative mentions specific impediments (e.g., hoarding, access issues) but impediments field is missing or doesn't match → ISSUE
 
 **Examples of what NOT to flag:**
-- Outcome narrative mentions "rescued a 70yo female and baby" but casualty_rescues has 4 elements → OK (more data is fine)
-- No mention of rescues in narrative but casualty_rescues has 4 elements → OK (narratives don't have to mention everything)
-- Dispatch comments mention 4 units but there are 6 unit responses → OK (more is fine)
+- Outcome narrative mentions "rescued a 70yo female and baby" but casualty_rescues array has 4 elements → OK (more data is fine)
+- No mention of rescues in narrative but casualty_rescues array has 4 elements → OK (narratives don't have to mention everything)
+- Dispatch comments mention 4 units but unit_responses array has 6 unit responses → OK (more is fine)
 - Incident type is specific (FIRE||STRUCTURE||ROOM_AND_CONTENTS_FIRE) but narrative doesn't specify the exact type → OK
+
+**CRITICAL: Field Structure Rules:**
+- Arrays like "unit_responses" and "casualty_rescues" are just arrays - they have NO separate count properties
+- When creating "fixed_field", ONLY use properties that exist in the reference example JSON
+- DO NOT create helper fields like "unit_responses_count" or "casualty_rescues_count" - these don't exist in the actual JSON
+- If fixing an array element, include the entire object for that array element (e.g., the full unit_response object, not just a count)
 
 OUTPUT FORMAT - Return ONLY this JSON structure (no other text):
 {{
@@ -133,7 +191,7 @@ OUTPUT FORMAT - Return ONLY this JSON structure (no other text):
       "category": "<MISSING_DATA|INCONSISTENT_DATA|CONFLICTING_DATA>",
       "description": "<clear description of the issue>",
       "narrative_reference": "<exact quote from narrative that triggered this issue>",
-      "data_field": "<field path in JSON that has the issue>",
+      "data_field": "<field path in JSON that has the issue (e.g., 'base.displacement_count' or 'casualty_rescues[0].type')>",
       "expected": "<what was expected based on narrative>",
       "actual": "<what was actually found in data>",
       "proposed_fix": "<specific fix to apply>",
@@ -141,7 +199,8 @@ OUTPUT FORMAT - Return ONLY this JSON structure (no other text):
         "incorrectness_confidence": <number from 0-100, how confident we are this is incorrect>,
         "fix_confidence": <number from 0-100, how confident we are the proposed fix is correct>,
         "narrative_clarity": <number from 0-100, how clear/unambiguous the narrative reference is>
-      }}
+      }},
+      "fixed_field": {{<give ONLY the fixed/changed property with all of its contents in JSON. Use ONLY field names that exist in the reference example. DO NOT create new properties like '*_count' fields - those are validation helpers only. For arrays, include the entire array element object that was changed.>}}
     }}
   ],
   "scoring_breakdown": {{
@@ -153,7 +212,22 @@ OUTPUT FORMAT - Return ONLY this JSON structure (no other text):
         "points": <points deducted>
       }}
     ]
-  }}
+  }},
+  "_applied_fixes": {{
+    "timestamp": "auto-generated",
+    "changes_applied": [
+      {{
+        "field": "<field path in JSON that has the issue>",
+        "comment": "<description of the change that was applied>",
+        "confidence_scores": {{
+            "incorrectness_confidence": <number from 0-100, how confident we are this issue is incorrect>,
+            "fix_confidence": <number from 0-100, how confident we are the proposed fix is correct>,
+            "narrative_clarity": <number from 0-100, how clear/unambiguous the narrative reference is>
+        }},
+        "fixed_field": {{<give ONLY the fixed/changed property with all of its contents in JSON. Use ONLY field names that exist in the reference example. DO NOT create new properties like '*_count' fields - those are validation helpers only. For arrays, include the entire array element object that was changed.>}},
+      }}
+    ],
+  }},
 }}
 
 Your response must be ONLY the JSON object above. Start with {{ and end with }}. No explanations, no markdown, no additional text."""
@@ -184,11 +258,127 @@ def validate_with_gpt(client: OpenAI, incident_data: Dict, narratives: Dict) -> 
         st.error(f"Error calling OpenAI API: {str(e)}")
         return None
 
+def safe_json_serialize(obj: Any) -> Any:
+    """Safely serialize an object to JSON, handling circular references"""
+    try:
+        # First try normal JSON serialization
+        json.dumps(obj)
+        return obj
+    except (ValueError, TypeError):
+        # If that fails, try with a custom encoder that handles circular refs
+        seen = set()
+        def serialize(obj):
+            obj_id = id(obj)
+            if obj_id in seen:
+                return "[Circular Reference]"
+            seen.add(obj_id)
+            
+            if isinstance(obj, dict):
+                return {k: serialize(v) for k, v in obj.items()}
+            elif isinstance(obj, list):
+                return [serialize(item) for item in obj]
+            elif isinstance(obj, (str, int, float, bool, type(None))):
+                return obj
+            else:
+                return str(obj)
+        
+        try:
+            return serialize(obj)
+        except Exception:
+            return {}
+
 def apply_approved_fixes(incident_data: Dict, issues: List[Dict], approved_fixes: List[bool]) -> Dict:
-    """Apply only the approved fixes to the incident data"""
+    """Apply only the approved fixes to the incident data and return original JSON with fixes applied plus _applied_fixes section"""
     import copy
+    
+    # Start with a copy of the original JSON
     fixed_data = copy.deepcopy(incident_data)
     changes_applied = []
+    
+    def set_nested_value(data: Dict, path: str, value: Any) -> None:
+        """Set a value in a nested dictionary using dot notation or array notation"""
+        parts = path.split('.')
+        current = data
+        
+        # Navigate to the parent of the target field
+        for part in parts[:-1]:
+            if '[' in part and ']' in part:
+                # Handle array notation like "casualty_rescues[0]"
+                key, index = part.split('[')
+                index = int(index.rstrip(']'))
+                if key not in current:
+                    current[key] = []
+                while len(current[key]) <= index:
+                    current[key].append({})
+                current = current[key][index]
+            else:
+                if part not in current:
+                    current[part] = {}
+                current = current[part]
+        
+        # Set the final value
+        final_key = parts[-1]
+        if '[' in final_key and ']' in final_key:
+            key, index = final_key.split('[')
+            index = int(index.rstrip(']'))
+            if key not in current:
+                current[key] = []
+            while len(current[key]) <= index:
+                current[key].append(None)
+            current[key][index] = value
+        else:
+            current[final_key] = value
+    
+    def get_nested_value(data: Dict, path: str) -> Any:
+        """Get a value from a nested dictionary using dot notation or array notation"""
+        parts = path.split('.')
+        current = data
+        
+        for part in parts:
+            if '[' in part and ']' in part:
+                key, index = part.split('[')
+                index = int(index.rstrip(']'))
+                if key not in current or not isinstance(current[key], list):
+                    return None
+                if index >= len(current[key]):
+                    return None
+                current = current[key][index]
+            else:
+                if part not in current:
+                    return None
+                current = current[part]
+        
+        return current
+    
+    def get_parent_field(data: Dict, path: str) -> Any:
+        """Get the parent field containing the changed value, returning a clean copy"""
+        parts = path.split('.')
+        current = data
+        
+        # Navigate to the parent
+        for part in parts[:-1]:
+            if '[' in part and ']' in part:
+                key, index = part.split('[')
+                index = int(index.rstrip(']'))
+                if key not in current or not isinstance(current[key], list):
+                    return None
+                if index >= len(current[key]):
+                    return None
+                current = current[key][index]
+            else:
+                if part not in current:
+                    return None
+                current = current[part]
+        
+        # Return a deep copy of the parent object to avoid circular references
+        try:
+            return copy.deepcopy(current)
+        except Exception:
+            # If deep copy fails, try to serialize/deserialize to break references
+            try:
+                return json.loads(json.dumps(current, default=str))
+            except Exception:
+                return current
     
     for idx, (issue, is_approved) in enumerate(zip(issues, approved_fixes)):
         if not is_approved:
@@ -198,26 +388,60 @@ def apply_approved_fixes(incident_data: Dict, issues: List[Dict], approved_fixes
         expected_value = issue.get("expected", "")
         description = issue.get("description", "")
         confidence_scores = issue.get("confidence_scores", {})
+        proposed_fix = issue.get("proposed_fix", "")
+        
+        # Try to parse expected_value as JSON if it's a string that looks like JSON
+        try:
+            if isinstance(expected_value, str) and (expected_value.strip().startswith('{') or expected_value.strip().startswith('[')):
+                parsed_value = json.loads(expected_value)
+            else:
+                parsed_value = expected_value
+        except (json.JSONDecodeError, AttributeError):
+            parsed_value = expected_value
+        
+        # Apply the fix to the data structure
+        try:
+            set_nested_value(fixed_data, field_path, parsed_value)
+        except Exception as e:
+            # If we can't apply the fix, log it but continue
+            st.warning(f"Could not apply fix to {field_path}: {str(e)}")
+            continue
+        
+        # Get the fixed field from GPT response if available, otherwise extract from data
+        fixed_field = issue.get("fixed_field")
+        
+        # If GPT didn't provide fixed_field, extract it from the data after applying the fix
+        if fixed_field is None:
+            fixed_field = get_parent_field(fixed_data, field_path)
+        
+        # Make a deep copy to avoid circular references when serializing to JSON
+        if fixed_field is not None:
+            try:
+                fixed_field_copy = copy.deepcopy(fixed_field)
+                # Verify it can be serialized, if not use safe serialization
+                json.dumps(fixed_field_copy)
+            except (ValueError, TypeError):
+                # If deep copy has circular references, use safe serialization
+                fixed_field_copy = safe_json_serialize(fixed_field)
+        else:
+            fixed_field_copy = {}
         
         # Track what was changed
         changes_applied.append({
             "field": field_path,
-            "change": description,
-            "new_value": expected_value,
+            "comment": description,
             "confidence_scores": {
                 "incorrectness_confidence": confidence_scores.get("incorrectness_confidence", 0),
                 "fix_confidence": confidence_scores.get("fix_confidence", 0),
                 "narrative_clarity": confidence_scores.get("narrative_clarity", 0)
-            }
+            },
+            "fixed_field": fixed_field_copy
         })
     
-    # Add metadata about applied changes
+    # Add _applied_fixes section to the fixed data (original JSON with fixes applied)
     if changes_applied:
         fixed_data["_applied_fixes"] = {
-            "timestamp": "auto-generated",
-            "changes_applied": changes_applied,
-            "total_changes": len(changes_applied),
-            "note": "This JSON has been automatically corrected based on approved fixes. Please review before final use."
+            "changes_applied": changes_applied
         }
     
     return fixed_data
@@ -295,10 +519,16 @@ def main():
             st.warning("⚠️ API Key not found")
             st.info("""
             **For local development:**
-            Set environment variable:
-            ```bash
-            export OPENAI_API_KEY="sk-..."
-            ```
+            
+            1. Create a `.env` file in the project root:
+               ```
+               OPENAI_API_KEY=sk-...
+               ```
+            
+            2. Or set environment variable:
+               ```bash
+               export OPENAI_API_KEY="sk-..."
+               ```
             
             **For Streamlit Cloud:**
             Add to app secrets:
@@ -549,7 +779,7 @@ def main():
                         if applied_fixes:
                             for fix_idx, change in enumerate(applied_fixes):
                                 st.markdown(f"### Fix #{fix_idx + 1}: {change.get('field', 'N/A')}")
-                                st.markdown(f"**Change:** {change.get('change', 'N/A')}")
+                                st.markdown(f"**Comment:** {change.get('comment', 'N/A')}")
                                 
                                 # Display confidence scores for this fix
                                 conf_scores = change.get("confidence_scores", {})
@@ -592,7 +822,15 @@ def main():
                                             f"{narrative_clarity}%"
                                         )
                                 
-                                st.markdown(f"**New Value:** `{change.get('new_value', 'N/A')}`")
+                                # Display fixed field
+                                fixed_field = change.get('fixed_field', {})
+                                st.markdown("**Fixed Field:**")
+                                try:
+                                    st.code(json.dumps(fixed_field, indent=2), language="json")
+                                except (ValueError, TypeError):
+                                    # Handle circular references gracefully
+                                    safe_field = safe_json_serialize(fixed_field)
+                                    st.code(json.dumps(safe_field, indent=2), language="json")
                                 if fix_idx < len(applied_fixes) - 1:
                                     st.markdown("---")
                         else:
