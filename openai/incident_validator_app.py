@@ -65,6 +65,25 @@ def load_example_json() -> Dict:
     
     return {}
 
+def load_data_dictionary() -> str:
+    """Load the IncidentDataDictionary.txt file with field definitions"""
+    # Try multiple possible paths
+    possible_paths = [
+        os.path.join(os.path.dirname(os.path.dirname(__file__)), "IncidentDataDictionary.txt"),  # Parent dir
+        os.path.join(os.path.dirname(__file__), "..", "IncidentDataDictionary.txt"),  # Relative path
+        "IncidentDataDictionary.txt",  # Current directory
+        os.path.join(os.getcwd(), "IncidentDataDictionary.txt"),  # Working directory
+    ]
+    
+    for path in possible_paths:
+        try:
+            with open(path, 'r', encoding='utf-8') as f:
+                return f.read()
+        except (FileNotFoundError, OSError):
+            continue
+    
+    return ""
+
 def extract_narratives(incident_data: Dict) -> Dict[str, Any]:
     """Extract narratives and comments from the incident data"""
     narratives = {
@@ -101,6 +120,21 @@ Below is an example of a correctly structured incident JSON payload. Use this as
 
 """
     
+    # Load data dictionary for field definitions
+    data_dictionary = load_data_dictionary()
+    dictionary_section = ""
+    if data_dictionary:
+        dictionary_section = f"""
+DATA DICTIONARY: FIELD DEFINITIONS AND VALID VALUES
+Below is the complete data dictionary that defines all fields, their data types, and valid values. Use this to understand:
+- Field names and their expected data types (text, boolean, numeric, integer, etc.)
+- Valid enum values for fields that have specific allowed values
+- Field descriptions and meanings
+
+{data_dictionary}
+
+"""
+    
     prompt = f"""You are an expert validator for fire department incident reports. Your task is to check if the structured data in an incident JSON payload is consistent with the narrative descriptions provided.
 
 CRITICAL: Respond ONLY with valid JSON. No explanations, no markdown, no text before or after the JSON.
@@ -110,8 +144,9 @@ VALIDATION RULES:
 - DO NOT penalize if data has MORE than narratives mention (extra data is OK!)
 - Focus on: missing data, wrong demographics, count mismatches, type conflicts
 - Use the reference example below to understand the correct JSON structure and field formats
+- Use the data dictionary below to verify field names, data types, and valid enum values
 
-{example_section}NARRATIVES:
+{dictionary_section}{example_section}NARRATIVES:
 
 Dispatch Comments:
 {chr(10).join(f"- {comment}" for comment in narratives['dispatch_comments']) if narratives['dispatch_comments'] else "None"}
@@ -246,7 +281,7 @@ def validate_with_gpt(client: OpenAI, incident_data: Dict, narratives: Dict) -> 
                 {"role": "system", "content": "You are an expert fire incident data validator. Always respond with valid JSON only."},
                 {"role": "user", "content": prompt}
             ],
-            temperature=0.3,  # Low temperature for consistency
+            temperature=0.1,  # Low temperature for high consistency and deterministic results
             max_tokens=2048,  # Limit response length to control costs
             response_format={"type": "json_object"}
         )

@@ -1,0 +1,785 @@
+incident.internal_id
+text
+Department's internal unique identifier for the incident.
+
+incident.final_type_primary
+boolean
+Flag for the primary incident type. If multiple incident types selected, only one type can have True flag.
+
+incident.neris_id
+text
+Unique identifier in NERIS for the incident. Combination of NERIS ID, Entity Incident ID, and Epoch time conversation of call_create_time
+
+incident.people_present
+boolean
+Whether people were present at the time of the incident.
+
+incident.displaced_number
+numeric
+Number of people / businesses displaced. 
+
+incident.displaced_cause
+text
+Cause for displacement.
+Values
+FIRE - The displacement of occupants was caused by fire, making the structure unsafe or uninhabitable.
+
+SMOKE - The displacement of occupants was caused by smoke, making the structure unsafe or uninhabitable.
+
+WATER - The displacement of occupants was caused by water, making the structure unsafe or uninhabitable.
+
+UTILITIES - The displacement of occupants was caused by failures or disruptions in essential services like water, electricity, or gas, making the structure unsafe or uninhabitable.
+
+HAZARDOUS_SITUATION - The displacement of occupants was caused by an identified hazardous situation (e.g., material, chemical, biological, or radiological release) making the structure unsafe or uninhabitable.
+
+COLLAPSE - The displacement of occupants was caused by full or partial structure collapse, making the structure unsafe or uninhabitable.
+
+OTHER - The displacement of occupants was caused by other hazards not already characterized, making the structure unsafe or uninhabitable.
+
+incident.noaction
+text
+Reason no action taken by the fire department on the scene of the incident.
+
+Values
+CANCELLED - The crew/unit was cancelled by another crew or the dispatch center prior to arrival on-scene.
+
+STAGED_STANDBY - Resources assemble at an area at or near the incident scene and await operational assignment.
+
+NO_INCIDENT_FOUND - A crew/unit is dispatched to an incident but finds no incident upon arrival on the reported scene.
+
+incident.aid_direction
+text
+Whether aid was given or received.
+
+Values
+GIVEN - The entity responds into another entity's jurisdiction to provide assistance at an incident or to cover a vacated station while the receiving entity is busy at an incident.
+
+RECEIVED - An entity handles an incident within its jurisdiction with additional manpower or equipment from one (1) or more entities outside its jurisdiction.
+
+incident.aid_department_name
+text
+Name(s) of the Fire Department to which aid was given/received.
+
+incident.aid_nonfd
+text
+Type of non-fire department entities from which aid was received.
+
+Values
+LAW_ENFORCEMENT - An entity that enforces laws laws, maintains public order, and manages public safety.
+
+SOCIAL_SERVICES - An entity that provides support to individuals and families in need, addressing issues like poverty, mental health, and family services.
+
+ANIMAL_SERVICES - An entity that focuses on animal welfare (e.g., fostering, rehoming, etc.) and enforcing related laws.
+
+HOUSING_SERVICES - An entity that offers affordable housing options and assistance for those experiencing homelessness.
+
+UTILITY_COMPANY_PUBLIC_WORKS - An entity that maintains community infrastructure, including roads, sanitation, water supply, and waste management.
+
+REMEDIATION_SERVICES - Remediation services involve addressing and resolving environmental contamination or restoring a property that has been damaged.
+
+
+incident.narrative_outcome
+text
+Description of the final disposition of the incident.
+
+
+incident.point
+point
+WGS84 latitude and longitude of the incident. If a latitude and longitude are not submitted but a location is, the location geocoding result (if successful) will be used. Decreasing order of priority given to: submitted point, location geocode, submitted polygon centroid
+
+incident.polygon
+multipolygon
+WGS84 polygon of the footprint of the incident.
+
+incident.rescue_animal
+integer
+Total number of animals rescued. Rescue includes removing the animal(s) from an area that is immediately dangerous to life and health and if necessary, to a point of care.
+  
+chemical_release_occurred
+boolean
+The determination of whether the chemical was released.
+
+incident.narrative_impediment
+text
+Description of any obstacles that impacted the incident. This could be impediments to the incident response (traffic, concurrent incidents) or incident operations (hoarding conditions, novel/unknown hazards).
+  
+incident.special_modifier
+text
+Incident modifier(s) that can help describe the magnitude or class of the incident.
+
+Values 
+ACTIVE_ASSAILANT - One (1) or more individuals actively engaged in harming, killing, or attempting to kill people in a populated area by means other than the use of firearms.
+
+MCI - An emergency casualty incident involving multiple persons with bodily injuries that exceeds the capacity of the medical resources available.
+
+FEDERAL_DECLARED_DISASTER - A federally-declared unusual occurrence or unforeseen situation that seriously overtaxes or threatens to seriously overtax the routine capabilities of a fire entity and possibly any other entities providing assistance. Connected with the activation of the The Robert T. Stafford Disaster Relief and Emergency Assistance Act.
+
+STATE_DECLARED_DISASTER - A state-declared unusual occurrence or unforeseen situation that seriously overtaxes or threatens to seriously overtax the routine capabilities of a fire entity and possibly any other entities providing assistance
+
+COUNTY_LOCAL_DECLARED_DISASTER - A county- or local-declared unusual occurrence or unforeseen situation that seriously overtaxes or threatens to seriously overtax the routine capabilities of a fire entity and possibly any other entities providing assistance
+
+URBAN_CONFLAGRATION - A large, destructive fire that spreads beyond natural or artificial barriers; it can be expected to result in large monetary loss and may or may not include fatalities. An urban conflagration moves beyond a block and destroys whole sections of a city.
+
+VIOLENCE_AGAINST_RESPONDER - Physical or verbal aggression, threats, or harmful actions directed at firefighters, emergency medical technicians (EMTs), paramedics, and other first responders during the course of their duties.
+
+  
+incident.aid_type
+text
+Type of aid given or received.
+
+Values 
+SUPPORT_AID - Aid is given/received by a neighboring entity to support a primary entity during an incident response by providing additional resources. In this situation, both entities are present at an incident and the entity providing aid is outside of its jurisdictional boundary.
+
+IN_LIEU_AID - Aid is given/received by a neighboring entity when it responds to an incident because the primary department is unavailable or the other entity is closer to the emergency. In this situation, only the entity providing aid is present for the response outside of their jurisdictional boundary.
+
+ACTING_AS_AID - Aid is given/received by a neighboring entity when it temporarily assumes the operational responsibilities of another department during an incident response, usually under contract or standing formal agreement.
+
+  
+incident.actions_taken
+text
+Actions taken by the fire department on the scene of the incident.
+
+Values 
+EMERGENCY_MEDICAL_CARE||PATIENT_ASSESSMENT - A patient was present, evaluated, and the appropriate level was care/treatment was determined.
+
+EMERGENCY_MEDICAL_CARE||PROVIDE_BASIC_LIFE_SUPPORT - Care that is provided that reflects a basic life support skill set and complies with applicable state guidelines.
+
+EMERGENCY_MEDICAL_CARE||PROVIDE_ADVANCED_LIFE_SUPPORT - Care that is provided by an individual who is qualified as a paramedic or other qualified healthcare provider per state guidelines. ALS involves interventions such as advanced airway management, vascular access/therapy, and administering a wide range of medications.
+
+EMERGENCY_MEDICAL_CARE||PROVIDE_TRANSPORT - Medical units on-scene of incident in agreement with patient, determine to transport patience from scene to hospital or similar medical facility.
+
+EMERGENCY_MEDICAL_CARE||PATIENT_REFERRAL - Referral of a Patient to an alternative assistance program or facility (E.g. Drug Rehabilitation, Mental Health Intake, or Homeless Shelter).
+
+COMMAND_AND_CONTROL||ESTABLISH_INCIDENT_COMMAND - The action of formally establishing an incident command structure to manage the incident.
+
+COMMAND_AND_CONTROL||SAFETY_OFFICER_ASSIGNED - The action of formally designating a Safety Officer within the incident command structure.
+
+COMMAND_AND_CONTROL||PIO_ASSIGNED - The action of formally designating a Public Information Officer (PIO) within the incident command structure.
+
+COMMAND_AND_CONTROL||NOTIFY_OTHER_AGENCIES - Notification of Support Agencies to assist with mitigation of or recovery from an incident (E.g. Utility Companies, Social Services, Housing Services, Animal Services, Law Enforcement)
+
+COMMAND_AND_CONTROL||INCIDENT_ASSESSMENT_COMPLETED - A procedure that involves moving around a structure and taking information from all sides to assess the situation. It can help to: Identify Hazards, Find Victims, Determine Access, Minimize Risks, Provide Tactical Direction
+
+COMMAND_AND_CONTROL||ACCOUNTABILITY_OFFICER_ASSIGNED - The action of formally designating an Accountability Officer within the incident command structure.
+
+FORCIBLE_ENTRY - The action of utilizing techniques to gain entry into buildings, vehicles, aircraft, or other areas of confinement when normal means of entry are locked or blocked.
+
+INVESTIGATION - Systematic analysis of the incident scene to establish cause and if applicable, origin.
+
+SUPPRESSION||STRUCTURAL_FIRE_SUPPRESSION||INTERIOR - The activities involved in controlling and extinguishing fires inside of buildings or enclosed structures that are at or beyond the incipient stage.
+
+SUPPRESSION||STRUCTURAL_FIRE_SUPPRESSION||EXTERIOR - The activities involved in controlling and extinguishing fires from the exterior of the structure for fires at or beyond the incipient stage.
+
+SUPPRESSION||STRUCTURAL_FIRE_SUPPRESSION||EXTERIOR_AND_INTERIOR - The activities involved in controlling and extinguishing fires from the interior and exterior of the structure for fires at or beyond the incipient stage. Actions be conducted simultaneously or sequentially.
+
+SUPPRESSION||OUTSIDE_FIRE_SUPPRESSION||BACKBURN - Suppression tactic of setting small fires in front of a main fire to reduce the amount of fuel available to the main fire.
+
+SUPPRESSION||OUTSIDE_FIRE_SUPPRESSION||ESTABLISH_FIRE_LINES - Create a break in the fuel by cutting, scraping, or digging.
+
+SUPPRESSION||OUTSIDE_FIRE_SUPPRESSION||CONFINEMENT - A strategy that limits the spread of a wildfire to a specific area by a combination of direct and indirect actions and use of natural topographic features, fuel, and weather factors.
+
+SUPPRESSION||OUTSIDE_FIRE_SUPPRESSION||STRUCTURE_PROTECTION - The act of preparing and protecting structures threatened by an outside fire.
+
+SUPPRESSION||OUTSIDE_FIRE_SUPPRESSION||FIRE_CONTROL_EXTINGUISHMENT - The removal heat to burning items by applying water or fire retardant on the ground with pumps or wildland fire engines.
+
+SUPPRESSION||OUTSIDE_FIRE_SUPPRESSION||FIRE_RETARDANT_DROP - Fire retardant cascaded from an airtanker or helitanker.
+
+SUPPRESSION||OUTSIDE_FIRE_SUPPRESSION||WATER_DROP - Water cascaded from an airtanker or helitanker.
+
+CONTAINMENT||OUTSIDE_FIRE_SUPPRESSION||HAND_CREW_FUEL_BREAK - A manmade change in fuel characteristics, made by individuals that have been organized and trained, which affects fire behavior so that fires burning into them can be more readily controlled.
+
+CONTAINMENT||OUTSIDE_FIRE_SUPPRESSION||DOZER_FUEL_BREAK - A manmade change in fuel characteristics, constructed by the front blade of a dozer, which affects fire behavior so that fires burning into them can be more readily controlled.
+
+VENTILATION||VERTICAL - A method of using buoyancy to permit smoke and convected heat to flow upward to be exhausted from the building through vents above the source while being replaced with intake air through other vents at the same level of the source or lower.
+
+VENTILATION||VERTICAL||PRIOR_TO_SUPPRESSION - A method of using buoyancy to permit smoke and convected heat to flow upward to be exhausted from the building through vents above the fire while being replaced with intake air through other vents at the same level of the fire or lower prior to the start of suppression actions such a applying water to the fire.
+
+VENTILATION||VERTICAL||DURING_SUPPRESSION - A method of using buoyancy to permit smoke and convected heat to flow upward to be exhausted from the building through vents above the fire while being replaced with intake air through other vents at the same level of the fire or lower concurrent with the start of suppression actions such a applying water to the fire.
+
+VENTILATION||VERTICAL||POST_SUPPRESSION - A method of using buoyancy to permit smoke and convected heat to flow upward to be exhausted from the building through vents above the fire while being replaced with intake air through other vents at the same level of the fire or lower after fire suppression activities have been concluded.
+
+VENTILATION||HORIZONTAL - A method of utilizing natural ventilation currents to manage the flow of gases from the interior to the exterior while entraining fresh air from an intake on the same level of the structure.
+
+VENTILATION||HORIZONTAL||PRIOR_TO_SUPPRESSION - A method of utilizing natural ventilation currents to manage the flow of heat and smoke from the interior to the exterior while entraining fresh air from an intake on the same level of the structure prior to the start of suppression actions such a applying water to the fire.
+
+VENTILATION||HORIZONTAL||DURING_SUPPRESSION - A method of utilizing natural ventilation currents to manage the flow of heat and smoke from the interior to the exterior while entraining fresh air from an intake on the same level of the structure concurrent with the start of suppression actions such a applying water to the fire.
+
+VENTILATION||HORIZONTAL||POST_SUPPRESSION - A method of utilizing natural ventilation currents to manage the flow of heat and smoke from the interior to the exterior while entraining fresh air from an intake on the same level of the structure after fire suppression activities have been concluded.
+
+VENTILATION||POSITIVE_PRESSURE - The utilization of powered blowers or fans, as a means to control and reduce the gases in the intake portion of the flow path and exhaust gases through an exterior vent.
+
+VENTILATION||POSITIVE_PRESSURE||PRIOR_TO_SUPPRESSION - The utilization of powered blowers or fans, prior to fire suppression, as a means to control and reduce the heat in the intake portion of the flow path and exhaust heat and smoke from the fire area.
+
+VENTILATION||POSITIVE_PRESSURE||DURING_SUPPRESSION - The utilization of powered blowers or fans, during fire suppression, as a means to control and reduce the heat in the intake portion of the flow path and exhaust heat and smoke from the fire area.
+
+VENTILATION||POSITIVE_PRESSURE||POST_SUPPRESSION - The utilization of powered blowers or fans, post fire suppression, as a means to control and reduce the heat in the intake portion of the flow path and exhaust heat and smoke from the fire area.
+
+VENTILATION||HYDRAULIC - Use of a water stream to remove gases from a compartment through an exhaust vent while entraining fresh air from an intake.
+
+VENTILATION||HYDRAULIC||PRIOR_TO_SUPPRESSION - Use of a water stream to remove gases from a compartment through an exhaust vent while entraining fresh air from an intake prior to suppression of the fire.
+
+VENTILATION||HYDRAULIC||DURING_SUPPRESSION - Use of a water stream to remove gases from a compartment through an exhaust vent while entraining fresh air from an intake. Performed while other suppression activities are occurring and done in coordination with the advance of a hoseline.
+
+VENTILATION||HYDRAULIC||POST_SUPPRESSION - Performed after fire suppression activities have been concluded, the use of a water stream to remove gases from a compartment through an exhaust vent while entraining fresh air from an intake.
+
+SEARCH_STRUCTURE||DOOR_INITIATED_SEARCH - An orderly and systematic examination of a building or structure for the purpose of locating persons, with the point of origination through an exterior door.
+
+SEARCH_STRUCTURE||DOOR_INITIATED_SEARCH||PRIOR_TO_SUPPRESSION - An orderly and systematic examination of a building or structure for the purpose of locating persons, or locating fire and extension of fire prior to suppression with the point of origination through an exterior door.
+
+SEARCH_STRUCTURE||DOOR_INITIATED_SEARCH||DURING_SUPPRESSION - An orderly and systematic examination of a building or structure for the purpose of locating persons, or locating fire and extension of fire during suppression with the point of origination through an exterior door.
+
+SEARCH_STRUCTURE||DOOR_INITIATED_SEARCH||POST_SUPPRESSION - An orderly and systematic examination of a building or structure for the purpose of locating persons, post suppression with the point of origination through an exterior door.
+
+SEARCH_STRUCTURE||WINDOW_INITIATED_SEARCH - An orderly and systematic examination of a building or structure for the purpose of locating persons, with the point of origination through an exterior window.
+
+SEARCH_STRUCTURE||WINDOW_INITIATED_SEARCH||PRIOR_TO_SUPPRESSION - An orderly and systematic examination of a building or structure for the purpose of locating persons, or locating fire and extension of fire prior to suppression with the point of origination through an exterior window.
+
+SEARCH_STRUCTURE||WINDOW_INITIATED_SEARCH||DURING_SUPPRESSION - An orderly and systematic examination of a building or structure for the purpose of locating persons, or locating fire and extension of fire during suppression with the point of origination through an exterior window.
+
+SEARCH_STRUCTURE||WINDOW_INITIATED_SEARCH||POST_SUPPRESSION - An orderly and systematic examination of a building or structure for the purpose of locating persons post suppression with the point of origination through an exterior window.
+
+NON_STRUCTURE_SEARCH||SEARCH_AREA_OF_COLLAPSE - A relatively fast-paced scan of the surface of debris and selected void spaces in and around structures that can be accomplished simultaneously with a reconnaissance operation. The size and makeup of a team established for search purposes should be incident-driven and flexible and can include physical, canine, and technical search resources. During this type of operation, victim locations are marked and reported, and appropriate resources are called in to further locate and/or extricate victims while the primary search continues
+
+NON_STRUCTURE_SEARCH||SEARCH_UNDERGROUND_INFRASTRUCTURE - Search for a lost person/people underground including in caves, mines, and tunnels, etc.
+
+NON_STRUCTURE_SEARCH||WIDE_AREA_OUTDOOR_SEARCH - The coordination, and utilization of resources and personnel in activities occurring within large geographical areas for the purpose of locating, relieving distress, and preserving the life of an individual reported or believed to be lost, stranded, or deemed a high-risk missing individual.
+
+NON_STRUCTURE_SEARCH||SEARCH_WATERWAY - Search for person in water. Includes shoreline searches incidental to a reported drowning call.
+
+NON_STRUCTURE_SEARCH||BODY_RECOVERY - Any land-based operations involving the search for victims or body recovery. When the entity performs a body recovery following an identified point in time where human survival is impossible. This comes with a formal declaration of the end of a incident-based search.
+
+NON_STRUCTURE_SEARCH||USAR_K9_SEARCH - During a structural collapse incident, the team(s) of canines and handlers who are performing primary searches for the purposes of victim location and identification.
+
+SALVAGE_AND_OVERHAUL - Protect property and belongings from damage caused by smoke and water (salvage) and ensure that a fire is completely extinguished by finding and exposing any hidden or smoldering pockets of fire (overhaul).
+
+PERSONNEL_CONTAMINATION_REDUCTION||PPE_WASHED_POST_INCIDENT - Laundering of contaminated personal protective equipment post incident to reduce potential exposures to responders.
+
+PERSONNEL_CONTAMINATION_REDUCTION||ON_SCENE_CONTAMINATION_REDUCTION - The process of gross contaminant removal such as soot, particulate, and fireground chemicals, commonly with soap and water, before leaving incident location.
+
+HAZARDOUS_SITUATION_MITIGATION||DECONTAMINATION - Includes actions taken to prevent the spread of contaminants from the “hot zone” to the “cold zone.” This Includes gross, technical, or advanced personal decontamination of victims, emergency responders, and equipment. This also includes the decontamination of occupancy or area exposed to hazardous materials.
+
+PERSONNEL_CONTAMINATION_REDUCTION||CLEAN_CAB_TRANSPORT - The transport of firefighting equipment that is commonly contaminated on the fireground outside of passenger compartments to reduce off-gassing exposures.
+
+HAZARDOUS_SITUATION_MITIGATION||TAKE_SAMPLES - During a hazardous materials incident, sampling can be used to determine requirements for public protective actions, decontamination, medical treatments, mitigation, or other related functions. The collection of evidence for the purposes of investigation is a form of sampling that can have extensive enhanced requirements determined by the law enforcement authority having jurisdiction.
+
+HAZARDOUS_SITUATION_MITIGATION||SPILL_CONTROL - A method for the control of a hazardous materials spill.
+
+HAZARDOUS_SITUATION_MITIGATION||LEAK_STOP - Leak control and containment actions taken to keep a material within its container, such as plugging/patching operations, neutralization, pressure isolation/reduction, solidification, and vacuuming.
+
+HAZARDOUS_SITUATION_MITIGATION||REMOVE_HAZARD - The act of removing the hazard from the hot zone where members of the entity are operating, or removing the hazard to protect the public, which may include on site neutralization.
+
+HAZARDOUS_SITUATION_MITIGATION||ATMOSPHERIC_MONITORING_EXTERIOR_FENCELINE - A method of evaluating the ambient atmosphere of a space, including but not limited to its oxygen content, flammability, and toxicity.
+
+HAZARDOUS_SITUATION_MITIGATION||ATMOSPHERIC_MONITORING_INTERIOR - A method of evaluating the ambient atmosphere of a space, including but not limited to its oxygen content, flammability, and toxicity.
+
+PROVIDE_EVACUATION_SUPPORT||CONNECTED_INTERIOR_SPACES - The organized, phased, and supervised withdrawal, dispersal, or removal of civilians from dangerous or potentially dangerous connected interior spaces in structures.
+
+PROVIDE_EVACUATION_SUPPORT||REMOTE_INTERIOR_SPACES - The organized, phased, and supervised withdrawal, dispersal, or removal of civilians from dangerous or potentially dangerous remote spaces in structures.
+
+PROVIDE_EVACUATION_SUPPORT||NEARBY_BUILDINGS - The organized, phased, and supervised withdrawal, dispersal, or removal of civilians from buildings nearby dangerous areas or structures.
+
+PROVIDE_EVACUATION_SUPPORT||LARGE_AREA - The organized, phased, and supervised withdrawal, dispersal, or removal of civilians from large outdoor areas.
+
+PROVIDE_EQUIPMENT||PROVIDE_SPECIAL_EQUIPMENT - When the entity provides fire service or public safety-related equipment during an incident or in support of another entity's ongoing incident.
+
+PROVIDE_EQUIPMENT||PROVIDE_LIGHT - When the entity provides lighting during an incident or in support of another entity's ongoing incident.
+
+PROVIDE_EQUIPMENT||PROVIDE_ELECTRICAL_POWER - When the entity provides generators/ electrical power supply during an incident or in support of another entity's ongoing incident.
+
+PROVIDE_EQUIPMENT||PROVIDE_DRONE_VIDEO_EQUIPMENT - When the entity provides drone/video equipment during an incident or in support of another entity's ongoing incident.
+
+PROVIDE_SERVICES||RESTORE_RESET_ALARM_SYSTEM - When the entity performs actions necessary to restore/reset a building's fire alarm system to a state of readiness.
+
+PROVIDE_SERVICES||SHUT_DOWN_ALARM - When the alarm system is not able to be restored/reset to a state of readiness and must be shut down/taken off-line.
+
+PROVIDE_SERVICES||RESTORE_SPRINKLER_SYSTEM - When the entity performs actions necessary to restore/reset a building's sprinkler system to a state of readiness.
+
+PROVIDE_SERVICES||SHUT_DOWN_SPRINKLER_SYSTEM - When the sprinkler system is not able to be restored/reset to a state of readiness and must be shut down/taken off-line.
+
+PROVIDE_SERVICES||SECURE_PROPERTY - When the entity secures a property at the conclusion of an incident in lieu of having the property owner/manager/responsible party take possession from the entity. This may include the repair/covering of doors, windows or other openings.
+
+PROVIDE_SERVICES||REMOVE_WATER - Remove water or control flooding condition.
+
+PROVIDE_SERVICES||ASSIST_UNINJURED_PERSON - Assist physically disabled. Includes providing non medical assistance to physically disabled, handicapped, or elderly citizens.
+
+PROVIDE_SERVICES||ASSIST_ANIMAL - Includes animal rescue, extrication, removal, or transport.
+
+PROVIDE_SERVICES||PROVIDE_APPARATUS_WATER - When the entity provides fire apparatus and/or supplies water in support of another agency, most often in a non-emergency situation.
+
+PROVIDE_SERVICES||CONTROL_CROWD - Includes restricting pedestrian access to an area. Excludes control of vehicles.
+
+PROVIDE_SERVICES||CONTROL_TRAFFIC - Control traffic. Includes setting up barricades and directing traffic.
+
+PROVIDE_SERVICES||DAMAGE_ASSESSMENT - Assess damage from severe weather or the results of a natural disaster.
+
+INFORMATION_ENFORCEMENT||REFER_TO_PROPER_AHJ - Refer to proper authority. Includes turnover of incidents to other authorities or agencies such as the police.
+
+INFORMATION_ENFORCEMENT||ENFORCE_CODE_OR_LAW - Enforce fire code and other codes. Includes response to public complaints and abatement of code violations.
+
+INFORMATION_ENFORCEMENT||PROVIDE_PUBLIC_INFORMATION - When the entity, in an official capacity, provides publicly-released information to the public and the media. This may include incident-specific information released during a formal press conference type event, or may include informal, but "on the record" answers to questions from the public or media.
+
+ 
+incident.final_type
+text
+Disposition or final incident type as assessed on scene.
+
+Values 
+FIRE||OUTSIDE_FIRE||CONSTRUCTION_WASTE - An outdoor fire incident involving the ignition and combustion of construction materials, debris, or waste.
+
+FIRE||OUTSIDE_FIRE||DUMPSTER_OUTDOOR_CONTAINER_FIRE - An outdoor fire incident involving the combustion of materials inside a dumpster or similar container, often consisting of waste and discarded items.
+
+FIRE||OUTSIDE_FIRE||OTHER_OUTSIDE_FIRE - An outdoor fire incident involving materials unknown or not specifically categorized.
+
+FIRE||OUTSIDE_FIRE||OUTSIDE_TANK_FIRE - An outdoor fire incident involving the ignition and combustion of flammable materials contained within a tank, such as fuel or chemicals.
+
+FIRE||OUTSIDE_FIRE||TRASH_RUBBISH_FIRE - An outdoor fire incident involving the burning of trash or rubbish, including discarded materials and waste products.
+
+FIRE||OUTSIDE_FIRE||VEGETATION_GRASS_FIRE - An outdoor fire incident involving the ignition and spread of fire through vegetation, grass, or other plant materials.
+
+FIRE||OUTSIDE_FIRE||UTILITY_INFRASTRUCTURE_FIRE - An outdoor fire incident involving the ignition and combustion of materials associated with utility infrastructure, such as power lines, transformers, or pipelines, potentially disrupting essential services.
+
+FIRE||OUTSIDE_FIRE||WILDFIRE_URBAN_INTERFACE - An outdoor fire incident occurring at the boundary between urban areas and wildland, where fire spreads from natural vegetation to residential or developed landscapes, posing risks to structures and communities.
+
+FIRE||OUTSIDE_FIRE||WILDFIRE_WILDLAND - An outdoor fire incident occurring in natural areas, characterized by the uncontrolled spread of fire through wildland vegetation, including forests, grasslands, or brush.
+
+FIRE||SPECIAL_FIRE||ESS_FIRE - A special fire incident involving an Energy Storage System (ESS), often involving batteries or other energy storing technologies.
+
+FIRE||SPECIAL_FIRE||EXPLOSION - A special fire incident involving an explosion that can cause extensive damage.
+
+FIRE||SPECIAL_FIRE||INFRASTRUCTURE_FIRE - A fire incident that specifically affects infrastructure, such as pipelines, power lines, tunnels, bridges, or other critical physical systems.
+
+FIRE||STRUCTURE_FIRE||STRUCTURAL_INVOLVEMENT_FIRE - A structure fire incident involving the structural components of a building.
+
+FIRE||STRUCTURE_FIRE||ROOM_AND_CONTENTS_FIRE - A structure fire incident involving the room and contents of a building(s).
+
+FIRE||STRUCTURE_FIRE||CONFINED_COOKING_APPLIANCE_FIRE - A structure fire incident involving a confined cooking or appliance fire.
+
+FIRE||STRUCTURE_FIRE||CHIMNEY_FIRE - A structure fire incident involving a chimney fire.
+
+FIRE||TRANSPORTATION_FIRE||AIRCRAFT_FIRE - A transportation fire incident involving an aircraft emergency.
+
+FIRE||TRANSPORTATION_FIRE||VEHICLE_FIRE_PASSENGER - A transportation fire incident involving a passenger vehicle.
+
+FIRE||TRANSPORTATION_FIRE||VEHICLE_FIRE_COMMERCIAL - A transportation fire incident involving a commercial vehicle.
+
+FIRE||TRANSPORTATION_FIRE||VEHICLE_FIRE_RV - A transportation fire incident involving a recreational vehicle (RV).
+
+FIRE||TRANSPORTATION_FIRE||VEHICLE_FIRE_FOOD_TRUCK - Vehicle Fire - Food Truck
+
+FIRE||TRANSPORTATION_FIRE||BOAT_PERSONAL_WATERCRAFT_BARGE_FIRE - A transportation fire incident involving a boat, personal watercraft, or barge.
+
+FIRE||TRANSPORTATION_FIRE||POWERED_MOBILITY_DEVICE_FIRE - A transportation fire incident involving a powered mobility device.
+
+FIRE||TRANSPORTATION_FIRE||TRAIN_RAIL_FIRE - A transportation fire incident involving a train or rail-related vehicle.
+
+PUBSERV||CITIZEN_ASSIST||LOST_PERSON - A public service incident involving the search for a lost person.
+
+PUBSERV||CITIZEN_ASSIST||PERSON_IN_DISTRESS - A public service incident involving a person in distress requiring assistance or intervention from emergency responders or community services.
+
+PUBSERV||CITIZEN_ASSIST||CITIZEN_ASSIST_SERVICE_CALL - A public service incident involving a request for assistance to perform service calls such as welfare checks, lockouts, or other aid that does not involve immediate danger.
+
+PUBSERV||CITIZEN_ASSIST||LIFT_ASSIST - A public service incident involving a person who has fallen and requires help to stand or move safely.
+
+PUBSERV||ALARMS_NONMED||FIRE_ALARM - A public service incident involving a fire alarm activation that requires investigation to determine the cause, including potential hazards or false alarms.
+
+PUBSERV||ALARMS_NONMED||GAS_ALARM - A public service incident involving a gas alarm activation that necessitates assessment for gas leaks or unsafe conditions.
+
+PUBSERV||ALARMS_NONMED||CO_ALARM - A public service incident involving a carbon monoxide (CO) alarm activation that requires investigation for potential CO exposure and ensuring the safety of occupants by identifying and mitigating the source.
+
+PUBSERV||ALARMS_NONMED||OTHER_ALARM - A public service incident involving the activation of an alarm not categorized as fire, gas, or medical, requiring investigation to determine the cause and assess any potential risks to public safety.
+
+PUBSERV||DISASTER_WEATHER||DAMAGE_ASSESSMENT - A public service incident involving a disaster or severe weather event that necessitates a damage assessment to evaluate the impact on infrastructure, safety, and resources in a specific location.
+
+PUBSERV||DISASTER_WEATHER||WEATHER_RESPONSE - A public service incident involving a response to severe weather conditions, requiring action to ensure public safety, provide assistance, and mitigate potential hazards caused by the event.
+
+PUBSERV||OTHER||MOVE_UP - A public service incident involving the strategic relocation of emergency response resources to prime locations, enhancing readiness and reducing response times for potential emergencies in the area.
+
+PUBSERV||OTHER||STANDBY - A public service incident involving the deployment of emergency resources on standby, prepared to respond to an impending situation or ongoing incident, ensuring rapid assistance if needed.
+
+PUBSERV||OTHER||DAMAGED_HYDRANT - A public service incident involving the identification of a damaged fire hydrant that requires assessment and repair to ensure operational readiness and maintain water supply for emergency response.
+
+RESCUE||OUTSIDE||BACKOUNTRY_RESCUE - An outdoor rescue incident involving the retrieval of an injured or ill patient in remote wilderness areas.
+
+RESCUE||OUTSIDE||CONFINED_SPACE_RESCUE - An outdoor rescue incident involving the retrieval of an injured or incapacitated person from a limited or enclosed space, such as tanks, silos, or tunnels.
+
+RESCUE||OUTSIDE||TRENCH - An outdoor rescue incident involving the retrieval of a person trapped in a trench or excavation site due to a collapse or other hazardous conditions.
+
+RESCUE||OUTSIDE||EXTRICATION_ENTRAPPED - An outdoor rescue incident involving the removal of an individual who is trapped or entrapped in a vehicle, machinery, or other confined space due to an accident or structural failure.
+
+RESCUE||OUTSIDE||HIGH_ANGLE_RESCUE - An outdoor rescue incident involving high angle rescue where rope systems are needed for stability and safety.
+
+RESCUE||OUTSIDE||LOW_ANGLE_RESCUE - An outdoor rescue incident involving low angle rescue where standard walking is difficult and assistance may be needed for stability and safety.
+
+RESCUE||OUTSIDE||STEEP_ANGLE_RESCUE - An outdoor rescue incident involving a steep angle rescue where standard walking is difficult but technical climbing isn't required.
+
+RESCUE||OUTSIDE||LIMITED_NO_ACCESS - An outdoor rescue incident where reaching the location is challenging due to limited or no access.
+
+RESCUE||STRUCTURE||BUILDING_STRUCTURE_COLLAPSE - A rescue incident involving a partial or complete failure in structure integrity, leading to a collapse.
+
+RESCUE||STRUCTURE||CONFINED_SPACE_RESCUE - A rescue incident involving victim(s) entrapment within a confined space.
+
+RESCUE||STRUCTURE||ELEVATOR_ESCALATOR_RESCUE - A rescue incident involving victim(s) entrapment within an elevator or escalator.
+
+RESCUE||STRUCTURE||EXTRICATION_ENTRAPPED - A rescue incident involving victim(s) who are physically trapped or immobilized.
+
+RESCUE||TRANSPORTATION||MOTOR_VEHICLE_EXTRICATION_ENTRAPPED - A rescue incident involving victim(s) who are physically trapped within a motor vehicle due to a collision, necessitating extrication efforts to safely free them and provide medical assistance if needed.
+
+RESCUE||TRANSPORTATION||TRAIN_RAIL_COLLISION_DERAILMENT - A rescue incident involving victim(s) affected by a train collision or derailment.
+
+RESCUE||TRANSPORTATION||AVIATION_COLLISION_CRASH - A rescue incident involving victim(s) affected by an aviation collision or crash on land.
+
+RESCUE||TRANSPORTATION||AVIATION_STANDBY - A rescue service incident involving emergency resources positioned on standby at an airport or airfield, ready to respond to potential aviation emergencies or incidents.
+
+RESCUE||WATER||PERSON_IN_WATER_STANDING - A water rescue incident involving victim(s) who are submerged or partially submerged in standing water, such as a lake, pond, or flooded area.
+
+RESCUE||WATER||PERSON_IN_WATER_SWIFTWATER - A water rescue incident involving victim(s) who are submerged or partially submerged in fast-moving water, such as a river or stream or ocean.
+
+RESCUE||WATER||WATERCRAFT_IN_DISTRESS - A water rescue incident involving a watercraft, such as a boat, jet ski, or kayak, that is experiencing mechanical failure, capsizing, or being threatened by adverse conditions.
+
+NOEMERG||FALSE_ALARM||INTENTIONAL_FALSE_ALARM - An incident where an emergency response was triggered by a deliberately false report or intentional activation of an alarm, with no actual emergency or threat present.
+
+NOEMERG||FALSE_ALARM||MALFUNCTIONING_ALARM - An incident where an emergency response was triggered by a malfunctioning alarm, with no actual emergency or threat present.
+
+NOEMERG||FALSE_ALARM||ACCIDENTAL_ALARM - An incident where an emergency response was triggered by an accidental alarm, with no actual emergency or threat present.
+
+NOEMERG||FALSE_ALARM||OTHER_FALSE_CALL - An incident where an emergency response was triggered by an unsustained or incorrect activation, with no actual emergency or threat present.
+
+NOEMERG||FALSE_ALARM||BOMB_SCARE - An incident where an emergency response was triggered by a bomb threat, with no actual emergency or threat present.
+
+NOEMERG||GOOD_INTENT||NO_INCIDENT_FOUND_LOCATION_ERROR - An incident where an emergency response was triggered but no incident was found upon arrival.
+
+NOEMERG||GOOD_INTENT||CONTROLLED_BURNING_AUTHORIZED - An incident where an emergency response was triggered by an authorized controlled burn was found upon arrival.
+
+NOEMERG||GOOD_INTENT||SMOKE_FROM_NONHOSTILE_SOURCE - An incident where an emergency response was triggered by smoke from a non hostile source, with no actual emergency or threat present.
+
+NOEMERG||GOOD_INTENT||INVESTIGATE_HAZARDOUS_RELEASE - An incident where an emergency response was triggered to investigate a hazardous release, with no actual emergency or threat present.
+
+NOEMERG||CANCELLED - An incident where an emergency response was triggered but cancelled before agency resources arrived on scene.
+
+LAWENFORCE - An incident where an emergency response was triggered to provide support to a law enforcement agency.
+
+HAZSIT||HAZARD_NONCHEM||BOMB_THREAT_RESPONSE_SUSPICIOUS_PACKAGE - A hazardous situation incident involving a bomb threat or suspicious package response.
+
+HAZSIT||HAZARD_NONCHEM||ELEC_POWER_LINE_DOWN_ARCING_MALFUNC - A hazardous situation incident involving an arcing or down power line or malfunction.
+
+HAZSIT||HAZARD_NONCHEM||ELEC_HAZARD_SHORT_CIRCUIT - A hazardous situation incident involving an electrical hazard that may include a short circuit.
+
+HAZSIT||HAZARD_NONCHEM||MOTOR_VEHICLE_COLLISION - A hazardous situation incident involving a motor vehicle collision.
+
+HAZSIT||HAZARDOUS_MATERIALS||FUEL_SPILL_ODOR - A hazardous material incident involving a fuel spill or a fuel odor.
+
+HAZSIT||HAZARDOUS_MATERIALS||GAS_LEAK_ODOR - A hazardous material incident involving a fuel leak or a gas odor.
+
+HAZSIT||HAZARDOUS_MATERIALS||CARBON_MONOXIDE_RELEASE - A hazardous material incident involving a carbon monoxide release.
+
+HAZSIT||HAZARDOUS_MATERIALS||BIOLOGICAL_RELEASE_INCIDENT - A hazardous situational incident involving a biological material release.
+
+HAZSIT||HAZARDOUS_MATERIALS||RADIOACTIVE_RELEASE_INCIDENT - A hazardous situational incident involving a radioactive material release.
+
+HAZSIT||HAZARDOUS_MATERIALS||HAZMAT_RELEASE_TRANSPORT - A hazardous materials incident involving a hazardous materials release of a chemical from a transportation vehicle.
+
+HAZSIT||HAZARDOUS_MATERIALS||HAZMAT_RELEASE_FACILITY - A hazardous materials incident involving a hazardous materials release of a chemical from/within a fixed facility or building.
+
+HAZSIT||OVERPRESSURE||RUPTURE_WITHOUT_FIRE - A hazardous materials incident involving overpressurization resulting in rupture without fire.
+
+HAZSIT||OVERPRESSURE||NO_RUPTURE - A hazardous materials incident involving overpressurization without rupture.
+
+HAZSIT||INVESTIGATION||ODOR - A hazardous materials investigation incident involving odor.
+
+HAZSIT||INVESTIGATION||SMOKE_INVESTIGATION - A hazardous materials investigation incident involving smoke.
+
+MEDICAL||ILLNESS||ABDOMINAL_PAIN - A medical incident involving a patient experiencing abdominal pain and/or problems.
+
+MEDICAL||ILLNESS||ALTERED_MENTAL_STATUS - A medical incident involving a patient exhibiting changes in cognitive function, awareness, or responsiveness, which may manifest as confusion, disorientation, or decreased alertness.
+
+MEDICAL||ILLNESS||BACK_PAIN_NON_TRAUMA - A medical incident involving a patient experiencing non-trauma related back pain.
+
+MEDICAL||ILLNESS||BREATHING_PROBLEMS - A medical incident involving a patient experiencing breathing problems.
+
+MEDICAL||ILLNESS||CARDIAC_ARREST - A medical incident involving a patient experiencing cardiac arrest.
+
+MEDICAL||ILLNESS||CHEST_PAIN_NON_TRAUMA - A medical incident involving a patient experiencing non-trauma related chest pain.
+
+MEDICAL||ILLNESS||CONVULSIONS_SEIZURES - A medical incident involving a patient experiencing convulsions and/or seizures.
+
+MEDICAL||ILLNESS||DIABETIC_PROBLEMS - A medical incident involving a patient experiencing diabetic problems.
+
+MEDICAL||ILLNESS||HEADACHE - A medical incident involving a patient experiencing a headache.
+
+MEDICAL||ILLNESS||HEART_PROBLEMS - A medical incident involving a patient experiencing heart problems.
+
+MEDICAL||ILLNESS||PANDEMIC_EPIDEMIC_OUTBREAK - A medical incident involving a patient exhibiting symptoms associated with a pandemic, epidemic, or outbreak, warranting urgent assessment and intervention to prevent further transmission and ensure appropriate care.
+
+MEDICAL||ILLNESS||PREGNANCY_CHILDBIRTH - A medical incident involving a patient experiencing childbirth or pregnancy-related needs.
+
+MEDICAL||ILLNESS||PSYCHOLOGICAL_BEHAVIOR_ISSUES - A medical incident involving a patient experiencing psychological behavior issues.
+
+MEDICAL||ILLNESS||SICK_CASE - A medical incident involving a patient experiencing sickness.
+
+MEDICAL||ILLNESS||STROKE_CVA - A medical incident involving a patient experiencing a stroke or cerebrovascular incident (CVA).
+
+MEDICAL||ILLNESS||UNCONSCIOUS_VICTIM - A medical incident involving a patient experiencing unconsciousness.
+
+MEDICAL||ILLNESS||WELL_PERSON_CHECK - A medical incident involving a patient undergoing a routine health assessment aimed at evaluating overall health, identifying potential health risks, and promoting preventive care.
+
+MEDICAL||INJURY||ANIMAL_BITES - A medical incident involving a patient who is experiencing trauma from a bite inflicted by an animal, which may result in lacerations, puncture wounds, and potential infection.
+
+MEDICAL||INJURY||ASSAULT - A medical incident involving a patient who is experiencing trauma resulting from an intentional act of violence or physical attack.
+
+MEDICAL||INJURY||ALLERGIC_REACTION_STINGS - A medical incident involving a patient experiencing an adverse response to an allergen, such as food, medication, or insect stings.
+
+MEDICAL||INJURY||BURNS_EXPLOSION - A medical incident involving a patient who is experiencing trauma due to thermal burns from fire, scalding liquids, or chemical exposure, including from an explosion.
+
+MEDICAL||INJURY||CARBON_MONOXIDE_OTHER_INHALATION_INJURY - A medical incident involving a patient exposed to carbon monoxide or harmful inhalants, leading to symptoms such as headache, dizziness, confusion, or respiratory distress.
+
+MEDICAL||INJURY||CHOKING - A medical incident involving a patient who is unable to breathe due to an obstruction in the airway, typically caused by food, foreign objects, or swelling.
+
+MEDICAL||INJURY||DROWNING_DIVING_SCUBA_ACCIDENT - A medical incident involving a patient who has experienced near-drowning or an injury related to diving or SCUBA activities.
+
+MEDICAL||INJURY||ELECTROCUTION - A medical incident involving a patient with a condition caused by exposure to electrical current, resulting in various injuries such as cardiac complications, severe burns, neurological effects, muscle damage, and respiratory issues.
+
+MEDICAL||INJURY||EYE_TRAUMA - A medical incident involving a patient who is experiencing an injury to the eye, which may result from blunt force, penetration, chemical exposure, or thermal injury.
+
+MEDICAL||INJURY||FALL - A medical incident involving a patient who is experiencing an injury resulting from a fall.
+
+MEDICAL||INJURY||HEAT_COLD_EXPOSURE - A medical incident involving a patient who is experiencing an injury related to prolonged exposure to extreme temperatures, leading to conditions such as heat exhaustion, heat stroke, hypothermia, or frostbite.
+
+MEDICAL||INJURY||MOTOR_VEHICLE_COLLISION - A medical incident involving a patient who is experiencing an injury or trauma emergency due to a motor vehicle collision.
+
+MEDICAL||INJURY||INDUSTRIAL_INACCESSIBLE_ENTRAPMENT - A medical patient involving a an individual who is experiencing an industrial related injury or trauma emergency and is entrapped or otherwise inaccessible.
+
+MEDICAL||INJURY||OVERDOSE - A medical emergency that occurs when an individual consumes an excessive amount of a substance, such as drugs or alcohol, resulting in potentially life-threatening symptoms. These may include respiratory depression, altered consciousness, cardiovascular instability, and gastrointestinal distress.
+
+MEDICAL||INJURY||POISONING - A medical emergency resulting from the ingestion, inhalation, or absorption of toxic substances, leading to a range of symptoms such as nausea, confusion, respiratory distress, and organ dysfunction.
+
+MEDICAL||INJURY||GUNSHOT_WOUND - A medical incident involving a patient who is experiencing an injury or trauma emergency due to a bullet penetrating the body.
+
+MEDICAL||INJURY||HEMORRHAGE_LACERATION - A medical emergency involving a patient who is experiencing an injury or trauma due to a hemorrhage or other laceration.
+
+MEDICAL||INJURY||STAB_PENETRATING_TRAUMA - A medical incident involving a patient who is experiencing a stabbing or other penetrating injury or trauma emergency.
+
+MEDICAL||INJURY||OTHER_TRAUMATIC_INJURY - A medical incident involving a patient who is experiencing an injury or trauma emergency not otherwise specified.
+
+MEDICAL||OTHER||HEALTHCARE_PROFESSIONAL_ADMISSION - A medical incident involving a patient admission to a healthcare professional or facility.
+
+MEDICAL||OTHER||MEDICAL_ALARM - An incident involving a response to a medical alarm.
+
+MEDICAL||OTHER||STANDBY_REQUEST - A call to standby for medical incident.
+
+MEDICAL||OTHER||TRANSFER_INTERFACILITY - A medical response involving the transfer of a patient between facilities.
+
+MEDICAL||OTHER||AIRMEDICAL_TRANSPORT - A medical incident involving a patient who was transported via air ambulance.
+
+MEDICAL||OTHER||INTERCEPT_OTHER_UNIT - A medical incident involving the transfer of a patient between units.
+
+MEDICAL||OTHER||COMMUNITY_PUBLIC_HEALTH - A medical incident that involves fire department personnel and/or paramedics to provide services to prevent emergency situations or reduce the likelihood of their occurrence in the future.
+
+casualty_rescues.birth_month_year
+type: text
+The MM/YYYY of birth of the person injured or rescued.
+
+casualty_rescues.gas_isolation
+type: boolean
+The determination of whether the location of the rescued person was isolated from the flow of heat and/or toxic gases.
+
+casualty_rescues.gender
+type: text
+The gender of the person injured or rescued.
+
+Values 
+MALE - A person who was assigned male at birth and identifies and lives as a male.
+
+FEMALE - A person who was assigned female at birth and identifies and lives as a female.
+
+TRANSGENDER_MALE_FEMALE_TO_MALE - A person who was assigned female at birth but identifies and lives as a male.
+
+TRANSGENDER_FEMALE_MALE_TO_FEMALE - A person who was assigned male at birth, but identifies and lives as a female.
+
+OTHER_GENDER_IDENTITY - A gender identity not otherwise listed.
+
+UNKNOWN - The gender is unknown or unable to be determined.
+
+casualty_rescues.race
+type: text
+The race of the person injured or rescued.
+
+Values 
+AMERICAN_INDIAN_ALASKA_NATIVE - Individuals with origins in any of the original peoples of North, Central, and South America.
+
+ASIAN - Individuals with origins in any of the original peoples of Central or East Asia, Southeast Asia, or South Asia.
+
+BLACK_AFRICAN_AMERICAN - Individuals with origins in any of the Black racial groups of Africa.
+
+MIDDLE_EASTERN_NORTH_AFRICAN - Individuals with origins in any of the original peoples of the Middle East or North Africa.
+
+HISPANIC_LATINO - Includes individuals of Mexican, Puerto Rican, Salvadoran, Cuban, Dominican, Guatemalan, and other Central or South American or Spanish culture or origin.
+
+NATIVE_HAWAIIAN_PACIFIC_ISLANDER - Individuals with origins in any of the original peoples of Hawaii, Guam, Samoa, or other Pacific Islands.
+
+WHITE - Individuals with origins in any of the original peoples of Europe.
+
+casualty_rescues.type
+type: text
+The type of rescue performed during the incident.
+
+Values 
+RESCUED_BY_FIREFIGHTER - A firefighter(s) directly involved with operations other than the Rapid Intervention Team/Crew (RIT/RIC) removes a person(s) who is unconscious or unable to extricate themselves from a dangerous situation.
+
+RESCUED_BY_FF_RIT - A firefighter(s) directly involved with the Rapid Intervention Team/Crew (RIT/RIC) removes a person(s) who is unconscious or unable to extricate themselves from a dangerous situation.
+
+RESCUED_BY_NONFIREFIGHTER - A person(s) other than a firefighter (police, bystander, etc.) removes a person(s) who is unconscious or unable to extricate themselves from a dangerous situation.
+
+EVAC_ASSISTED_BY_FIREFIGHTER - A person(s) is capable of evacuating from a hazardous situation with physical assistance from firefighter(s).
+
+SELF_EVACUATION - A person(s) is capable of evacuating from a hazardous situation without physical assistance from others.
+
+NO_RESCUE_NEEDED - The situation did not warrant a rescue or evacuation.
+
+casualty_rescues.primary_mode
+type: text
+The primary mode for rescue.
+
+Values 
+REMOVAL_FROM_STRUCTURE - The relocating of an occupant to outside of the structure or hazardous area to separate them from the hazard.
+
+EXTRICATION - The removal of trapped victims (from a vehicle, machinery, etc.) utilizing various types of equipment.
+
+DISENTANGLEMENT
+
+RECOVERY - Non-emergency operations taken by responders to retrieve property or remains of victims.
+
+OTHER - A rescue mode not otherwise defined.
+
+casualty_rescues.actions
+type: text
+The actions taken to support the rescue.
+
+Values 
+VENTILATION - The circulation of air by natural wind, convection, or by fans blowing air into or exhausting air out of an area to assist with mitigation efforts.
+
+HYDRAULIC_TOOL_USE - NFPA Glossary of Terms The utilization of hydraulically-powered tools such as cutters, spreaders, and rams to assist with mitigation efforts.
+
+UNDERWATER_DIVE - The submerging in water to conduct search, rescue, or recovery operations in aquatic environments.
+
+ROPE_RIGGING - The setting up and using of ropes, pulleys, and other related equipment to create systems for rescue operations, including high/low angle and confined space operations.
+
+BREAK_BREACH_WALL - The controlled demolition or opening of a wall to gain access to trapped victims or to create an escape route.
+
+BRACE_WALL_INFRASTRUCTURE - The reinforcing or supporting of unstable walls or structures to prevent collapse during rescue operations or to create safe working conditions in damaged structures.
+
+TRENCH_SHORING - The installation of support systems in excavations or trenches to prevent cave-ins and protect rescue personnel during trench rescue operations
+
+SUPPLY_AIR - The provision of breathable air to rescuers or victims in oxygen-deficient environments through the use of various supplied air systems.
+
+casualty_rescues.impediment_type
+type: text
+The condition(s) which impacted rescue efforts.
+
+Values 
+HOARDING_CONDITIONS - The excessive accumulation of items in a living space, which creates obstacles, restricts movement, and poses challenges for rescuers to navigate, locate, and extract occupants safely.
+
+ACCESS_LIMITATIONS - The restricted entry or movement within a structure due to narrow passages, blocked doorways, or structural damage.
+
+PHYSICAL_MEDICAL_CONDITIONS_PERSON - Any health issues, physical limitations, or injuries of the individual that impact the rescue.
+
+NONE - There were no impediments which impacted rescue operations.
+
+OTHER - An impediment type not otherwise listed.
+
+casualty_rescues.room_type
+type: text
+The type of space from which the occupant was rescued.
+
+Values 
+ASSEMBLY - A room or a public space within a building used for social events and meetings.
+
+BATHROOM - A room with a toilet and often a bathtub or shower.
+
+BEDROOM - A room, typically furnished with a bed, used for sleeping.
+
+KITCHEN - A room where food is prepared and cooked, often containing electric or gas appliances or equipment.
+
+LIVING_SPACE - A general term for the parts of a building used for living, sleeping, eating, cooking, bathing, washing, and sanitation. It includes rooms like living rooms, bedrooms, kitchens, and dining rooms.
+
+HALLWAY_FOYER - A passage in a building, or the area just inside the main entrance of a building.
+
+GARAGE - A space or building where a car is kept, built next to or as part of a house.
+
+BALCONY_PORCH_DECK - An area outside a house with a solid floor but no roof.
+
+BASEMENT - A part of a building consisting of room(s) that are partly or completely below the level of the ground.
+
+ATTIC - The space or room at the top of a building, under the roof.
+
+OFFICE - A room or part of a building in which people work, often containing table(s) and electronic devices.
+
+OTHER - A room type not otherwise listed.
+
+UNKNOWN - The room type is unknown.
+
+casualty_rescues.elevation_type
+type: text
+The elevation at which the person was found.
+
+Values 
+ON_FLOOR - The occupant or rescued person was located at floor level when found.
+
+ON_BED - The occupant or rescued person was located on a bed, mattress, or other sleeping surface when found.
+
+ON_FURNITURE - The occupant or rescued person was located on a piece of furniture, other than a bed, when found.
+
+OTHER - An elevation type not otherwise listed.
+
+casualty_rescues.removal_path_type
+type: text
+The type of route or pathway utilized to remove the person.
+
+Values 
+REMOVAL_ALONG_PRIMARY_PATH - The extraction of a victim from a hazardous area by following the main or initial route used by rescue personnel during location efforts.
+
+REMOVAL_ALONG_ALT_PATH - The evacuation of a victim using a secondary or improvised route, often necessitated by opportunity, obstacles, hazards, or structural changes encountered during the rescue operation.
+
+casualty_rescues.fire_relative_time
+type: text
+The time, relative to suppression, when the person was rescued.
+
+Values 
+PRE_SUPPRESSION - The action taken was performed prior to the start of fire suppression activities.
+
+DURING_SUPPRESSION - The action taken was performed during fire suppression activities.
+
+POST_SUPPRESSION - The action taken was performed after the start of fire suppression activities.
+
+nonff_casualty_casualty_type
+type: text
+The determination of whether the person was uninjured, injured non-fatally, or injured fatally.
+
+Values 
+UNINJURED - The patient sustained no injuries from the incident.
+
+INJURED_NONFATAL - The patient sustained one or more non-fatal injuries from the incident.
+
+INJURED_FATAL - The patient sustained injuries from the incident that result in death.
+
+nonff_casualty_casualty_cause
+type: text
+The presumed cause of the injury or fatality.
+
+Values 
+CAUGHT_TRAPPED_BY_FIRE_EXPLOSION - The person was caught or trapped by a fire or explosion.
+
+FALL_JUMP - The person was injured from a fall or while jumping.
+
+STRESS_OVEREXERTION - The person was injured due to stress or overexertion.
+
+COLLAPSE - The person was injured by a structural collapse.
+
+CAUGHT_TRAPPED_BY_OBJECT - The person was injured after being caught or trapped by an object.
+
+STRUCK_CONTACT_WITH_OBJECT - The person was injured after being struck by or coming into contact with an object.
+
+EXPOSURE - The person was injured because of, or due to, an exposure to fire, gases, runoff, or other hazardous condition.
+
+VEHICLE_COLLISION - While traveling on an apparatus or unit, the person was involved in a vehicle collision.
+
+OTHER - The person was injured for a reason not otherwise listed.
